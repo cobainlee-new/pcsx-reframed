@@ -4,5 +4,6 @@
 
 void Apply_Hacks_Cdrom(const unsigned char *exe_msf);
 int check_unsatisfied_libcrypt(void);
+void libcrypt_from_drive(void);
 
 #endif
