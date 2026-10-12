@@ -282,3 +282,5 @@ This picture cannot be shown=无法显示此图片
 No pictures yet: copy PNG files to the Overlays folder on the stick=还没有图片：请将 PNG 文件复制到U盘的 Overlays 文件夹
 Only with the overlay on=仅在叠加图开启时可用
 Not found=未找到
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=正在读取光盘 - 请稍候

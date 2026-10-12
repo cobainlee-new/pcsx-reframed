@@ -285,3 +285,5 @@ This picture cannot be shown=Dette billede kan ikke vises
 No pictures yet: copy PNG files to the Overlays folder on the stick=Ingen billeder endnu: kopiér PNG-filer til mappen Overlays på USB-nøglen
 Only with the overlay on=Kun med overlayet slået til
 Not found=Ikke fundet
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Indlæser disken - vent venligst

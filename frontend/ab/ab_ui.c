@@ -807,31 +807,20 @@ static unsigned char *read_file(const char *path, long *size)
 	return data;
 }
 
-/* `name` in skin/, or `def` when it is not there, scaled to cover `dst` */
-static int draw_art(const char *name, const char *def, unsigned short *dst, int w, int h)
+/* the image file decoded and scaled to cover w x h pixels of `dst` (pitch in pixels; bilinear, centred, the
+ * overhang cropped - on a 4:3 canvas all of it off the right); -1 without the file, 0 when it does not decode,
+ * 1 drawn */
+static int cover_from_file(const char *path, unsigned short *dst, int w, int h, int pitch)
 {
-	char path[MAXPATHLEN], end[96];
 	unsigned char *file, *img;
 	long size;
 	int iw, ih, n, x, y;
 	/* 16.16 fixed point: the source step per output pixel and the start of the crop */
 	int step, sx0, sy0;
 
-	if (w <= 0 || h <= 0)
-		return 0;
-	snprintf(end, sizeof(end), "skin/%s", name);
-	data_path(path, sizeof(path), end);
 	file = read_file(path, &size);
-	if (file == NULL && strcmp(name, def) != 0) {
-		SysPrintf("autobleem: no %s, trying skin/%s\n", path, def);
-		snprintf(end, sizeof(end), "skin/%s", def);
-		data_path(path, sizeof(path), end);
-		file = read_file(path, &size);
-	}
-	if (file == NULL) {
-		SysPrintf("autobleem: no %s, going on without it\n", path);
-		return 0;
-	}
+	if (file == NULL)
+		return -1;
 	img = stbi_load_from_memory(file, (int)size, &iw, &ih, &n, 3);
 	free(file);
 	if (img == NULL) {
@@ -862,11 +851,33 @@ static int draw_art(const char *name, const char *def, unsigned short *dst, int 
 				int bot = r1[ix * 3 + c] * (256 - fx) + r1[ix1 * 3 + c] * fx;
 				rgb[c] = (top * (256 - fy) + bot * fy) >> 16;
 			}
-			dst[(size_t)y * w + x] = AB_RGB565(rgb[0], rgb[1], rgb[2]);
+			dst[(size_t)y * pitch + x] = AB_RGB565(rgb[0], rgb[1], rgb[2]);
 		}
 	}
 	stbi_image_free(img);
 	return 1;
+}
+
+/* `name` in skin/, or `def` when it is not there, scaled to cover w x h pixels of `dst` */
+static int draw_art(const char *name, const char *def, unsigned short *dst, int w, int h, int pitch)
+{
+	char path[MAXPATHLEN], end[96];
+	int ret;
+
+	if (w <= 0 || h <= 0)
+		return 0;
+	snprintf(end, sizeof(end), "skin/%s", name);
+	data_path(path, sizeof(path), end);
+	ret = cover_from_file(path, dst, w, h, pitch);
+	if (ret < 0 && strcmp(name, def) != 0) {
+		SysPrintf("autobleem: no %s, trying skin/%s\n", path, def);
+		snprintf(end, sizeof(end), "skin/%s", def);
+		data_path(path, sizeof(path), end);
+		ret = cover_from_file(path, dst, w, h, pitch);
+	}
+	if (ret < 0)
+		SysPrintf("autobleem: no %s, going on without it\n", path);
+	return ret > 0;
 }
 
 int ab_ui_background(unsigned short *dst, int w, int h)
@@ -875,13 +886,13 @@ int ab_ui_background(unsigned short *dst, int w, int h)
 
 	if (missing)
 		return 0;
-	missing = !draw_art(ab_ui_skin()->background, "ab_background.jpg", dst, w, h);
+	missing = !draw_art(ab_ui_skin()->background, "ab_background.jpg", dst, w, h, w);
 	return !missing;
 }
 
 int ab_ui_wait_background(unsigned short *dst, int w, int h)
 {
-	return draw_art(ab_ui_skin()->wait_background, "ab_wait.jpg", dst, w, h);
+	return draw_art(ab_ui_skin()->wait_background, "ab_wait.jpg", dst, w, h, w);
 }
 
 unsigned int *ab_ui_image_argb(const char *path, int w, int h, int level)
@@ -963,4 +974,9 @@ unsigned int *ab_ui_image_argb(const char *path, int w, int h, int level)
 	stbi_image_free(img);
 	SysPrintf("autobleem: overlay %s, %dx%d at %dx%d, intensity %d\n", path, iw, ih, w, h, level);
 	return out;
+}
+
+int ab_ui_skin_image(const char *name, unsigned short *dst, int w, int h, int pitch)
+{
+	return draw_art(name, name, dst, w, h, pitch);
 }

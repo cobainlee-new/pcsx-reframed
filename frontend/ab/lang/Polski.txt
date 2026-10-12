@@ -284,3 +284,5 @@ This picture cannot be shown=Tego obrazu nie można pokazać
 No pictures yet: copy PNG files to the Overlays folder on the stick=Nie ma jeszcze obrazów: skopiuj pliki PNG do folderu Overlays na pendrivie
 Only with the overlay on=Tylko z włączoną nakładką
 Not found=Nie znaleziono
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Ładowanie płyty - proszę czekać

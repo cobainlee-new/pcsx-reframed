@@ -285,3 +285,5 @@ This picture cannot be shown=Deze afbeelding kan niet worden getoond
 No pictures yet: copy PNG files to the Overlays folder on the stick=Nog geen afbeeldingen: kopieer PNG-bestanden naar de map Overlays op de stick
 Only with the overlay on=Alleen met de overlay aan
 Not found=Niet gevonden
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Schijf wordt geladen - even geduld

@@ -286,3 +286,5 @@ This picture cannot be shown=This picture cannot be shown
 No pictures yet: copy PNG files to the Overlays folder on the stick=No pictures yet: copy PNG files to the Overlays folder on the stick
 Only with the overlay on=Only with the overlay on
 Not found=Not found
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Loading the disc - please wait

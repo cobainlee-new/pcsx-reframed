@@ -283,3 +283,5 @@ This picture cannot be shown=Bu resim gösterilemiyor
 No pictures yet: copy PNG files to the Overlays folder on the stick=Henüz resim yok: PNG dosyalarını USB bellekteki Overlays klasörüne kopyalayın
 Only with the overlay on=Yalnızca overlay açıkken
 Not found=Bulunamadı
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Disk yükleniyor - lütfen bekleyin

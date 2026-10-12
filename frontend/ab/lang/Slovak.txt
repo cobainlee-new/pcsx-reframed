@@ -284,3 +284,5 @@ This picture cannot be shown=Tento obrázok sa nedá zobraziť
 No pictures yet: copy PNG files to the Overlays folder on the stick=Zatiaľ žiadne obrázky: skopírujte súbory PNG do priečinka Overlays na USB disku
 Only with the overlay on=Len so zapnutým overlayom
 Not found=Nenájdené
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Načítava sa disk - čakajte, prosím

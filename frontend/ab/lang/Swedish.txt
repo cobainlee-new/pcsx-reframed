@@ -285,3 +285,5 @@ This picture cannot be shown=Den här bilden kan inte visas
 No pictures yet: copy PNG files to the Overlays folder on the stick=Inga bilder än: kopiera PNG-filer till mappen Overlays på USB-minnet
 Only with the overlay on=Bara med overlayen på
 Not found=Hittades inte
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Läser in skivan - vänta

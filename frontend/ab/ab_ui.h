@@ -105,6 +105,8 @@ int ab_ui_wait_background(unsigned short *dst, int w, int h);
 /* a PNG or JPEG stretched to w x h as ARGB8888, its alpha at `level` percent; malloc()ed, NULL (and a line in
  * the log) when it cannot be read (the overlay, ab_overlay.h) */
 unsigned int *ab_ui_image_argb(const char *path, int w, int h, int level);
+/* skin/<name> (a JPEG or PNG) the same way, into a canvas of pitch `pitch`; 0 and `dst` untouched without it */
+int ab_ui_skin_image(const char *name, unsigned short *dst, int w, int h, int pitch);
 
 #define AB_RGB565(r, g, b) ((unsigned short)((((r) & 0xf8) << 8) | (((g) & 0xfc) << 3) | ((b) >> 3)))
 

@@ -284,3 +284,5 @@ This picture cannot be shown=Această imagine nu poate fi afișată
 No pictures yet: copy PNG files to the Overlays folder on the stick=Încă nu există imagini: copiază fișiere PNG în dosarul Overlays pe stick
 Only with the overlay on=Doar cu overlay-ul pornit
 Not found=Negăsită
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Se încarcă discul - vă rugăm așteptați

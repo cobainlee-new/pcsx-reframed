@@ -282,3 +282,5 @@ This picture cannot be shown=Aqueste imatge se pòt pas afichar
 No pictures yet: copy PNG files to the Overlays folder on the stick=Encara pas cap d'imatge: copiatz de fichièrs PNG dins lo dossièr Overlays sus la clau USB
 Only with the overlay on=Sonque amb l'overlay activat
 Not found=Pas trobat
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Cargament del disc - esperatz

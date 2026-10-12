@@ -285,3 +285,5 @@ This picture cannot be shown=Tätä kuvaa ei voi näyttää
 No pictures yet: copy PNG files to the Overlays folder on the stick=Ei vielä kuvia: kopioi PNG-tiedostoja kansioon Overlays USB-tikulla
 Only with the overlay on=Vain kun overlay on päällä
 Not found=Ei löytynyt
+# a real disc: shown while the drive is read, before the BIOS
+Loading the disc - please wait=Levyä ladataan - odota hetki
