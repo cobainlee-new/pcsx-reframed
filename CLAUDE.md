@@ -283,7 +283,12 @@ runs `ab_menu_loop_d()` - and no "you have no BIOS" screen (`menu_bios_warn` is 
 owner's call: the menu's header line says HLE or BIOS), `libpcsxcore/sio.c` (`ab_memcard_written()` + fsync in `SaveMcd`),
 `libpcsxcore/misc.c` (`SaveState`/`LoadState` renamed `SaveStateNative`/`LoadStateNative`, `state_mark()`
 between the sections - see "The save-state layout"), `libpcsxcore/cdrom.c` and `psxcounters.c` (a block
-of ours at the end of each), `CMakeLists.txt`/`Makefile` (`state_sony.c`), `.gitignore` (`/tools/*` so a file of ours under it can be tracked). Everything
+of ours at the end of each; in `cdrom.c` also the **orphaned-seek fix**, 2026-12-20, ported from Calyps0man's
+`pcsx_rearmed_for_ps3` build 105: a command that cancels a SeekL/SeekP's second response no longer leaves
+the drive "seeking" for good - `cdrSeekDone()` ends it silently at the next command once its time has come,
+so Pause, refused while seeking, is accepted again; Resident Evil 3's black screen on picking up an item.
+Unconditional, a PR candidate; a loaded state stuck that way is ended the same way, in `cdrFreeze()`, which
+both state layouts reach; verified on the console 2026-12-20), `CMakeLists.txt`/`Makefile` (`state_sony.c`), `.gitignore` (`/tools/*` so a file of ours under it can be tracked). Everything
 else Windows-specific is a shim: `frontend/win32/` (the host layer, `<dirent.h>` with `d_type`/`scandir`,
 `win32_compat.h` force-included by CMake) and `NO_DYLIB` (upstream's own Windows recipe).
 
