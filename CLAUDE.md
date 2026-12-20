@@ -475,6 +475,12 @@ line-buffered off Windows (`ab_args_take`).
 - **`SDL_CONTROLLER_BUTTON_MAX` grew** (15 -> 21): an unmapped default of `0` in the GameController key map
   cleared d-pad UP on every new button; the default is `-1`.
 - **`SysLibError()` must return NULL on success** - `plugins.c`'s `CheckErr` treats any non-NULL as failure.
+- **A driver callback that calls `in_probe()` must not touch its `drv_data` afterwards** (2026-12-20, libpicofe
+  `in_sdl2gc.c`): the pad re-probe runs from `update()`/`update_keycode()` on one of our own devices, and
+  `in_probe()` frees that device's state - reading on with it segfaulted the console whenever a second pad
+  connected mid-game (Tekken 3, alpha1.1 and later; the crash came right after `in_debug_dump()`'s list).
+  `check_and_reprobe()` returns 1 when it re-probed and both callers return at once (verified on the console,
+  2026-12-20: a second DS4 switched on during Tekken 3).
 - **The console's power/temperature files do not exist elsewhere** - the watcher threads must end at once
   when `access()` fails (pcsx-ab's `fclose(NULL)` segfault on the Pi).
 - **`spu.c`'s `tanh()` without `<math.h>`** read its result from r0 on hard-float ARM.

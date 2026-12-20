@@ -157,23 +157,28 @@ static void close_pads(void)
 	pad_count = 0;
 }
 
-/* a pad came or went: input.c re-probes every driver, which frees and re-registers ours */
-static void check_and_reprobe(void)
+/* a pad came or went: input.c re-probes every driver, which frees and re-registers ours. Returns 1 when it
+ * did: the caller's drv_data is then freed (in_sdl2gc_free) and must not be touched again - it is called
+ * from update()/update_keycode() on one of our own devices, and reading on with the freed state crashed the
+ * console whenever a pad connected mid-game (glibc's free list lands on state->drv/state->pad on 32-bit).
+ * input.c's loop over the devices re-reads its table each step, so the new devices are read from the next one. */
+static int check_and_reprobe(void)
 {
 	unsigned int now = SDL_GetTicks();
 	int n;
 
 	if (now - last_reprobe_check < REPROBE_INTERVAL_MS)
-		return;
+		return 0;
 	last_reprobe_check = now;
 
 	n = SDL_NumJoysticks();
 	if (n == joysticks_seen)
-		return;
+		return 0;
 	printf(IN_SDL2GC_PREFIX " controllers changed (%d -> %d), re-probing\n", joysticks_seen, n);
 	SDL_PumpEvents();
 	SDL_FlushEvents(SDL_JOYAXISMOTION, SDL_CONTROLLERDEVICEREMAPPED);
 	in_probe();
+	return 1;
 }
 
 static void in_sdl2gc_probe(const in_drv_t *drv)
@@ -278,7 +283,8 @@ static int in_sdl2gc_update(void *drv_data, const int *binds, int *result)
 	keybits_t mask;
 	int bit, b;
 
-	check_and_reprobe();
+	if (check_and_reprobe())
+		return -1;	// state is freed: the re-probe replaced it
 	if (state->pad == NULL)
 		return -1;
 	SDL_GameControllerUpdate();
@@ -307,7 +313,8 @@ static int in_sdl2gc_update_keycode(void *drv_data, int *is_down)
 	keybits_t val, diff;
 	int i;
 
-	check_and_reprobe();
+	if (check_and_reprobe())
+		return -1;	// state is freed: the re-probe replaced it
 	if (state->pad == NULL)
 		return -1;
 	// the menu is driven by the pad that opened it (or player 1 when a key did)
