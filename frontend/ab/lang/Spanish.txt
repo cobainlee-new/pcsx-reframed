@@ -262,3 +262,11 @@ rescan complete.=Análisis completado.
 defaults restored=Configuración predeterminada restaurada
 failed to load cheats=No se pudieron cargar los trucos
 Please wait...=Espera, por favor...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Personalizado
+Left stick as D-Pad=Stick izquierdo como cruceta
+Vibration strength=Intensidad de vibración
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=Un DualShock que vibra, con el stick izquierdo solo como cruceta; se aplica al volver al juego
+The left stick works as the D-Pad, diagonals included=El stick izquierdo funciona como cruceta, diagonales incluidas
+Rumble on a controller with motors, when the game asks for it=Vibración en un mando con motores, cuando el juego la pide
+How strong the rumble is, 0-100% of what the game asks for=La fuerza de la vibración, 0-100% de lo que pide el juego

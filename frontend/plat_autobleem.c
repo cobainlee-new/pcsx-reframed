@@ -44,6 +44,7 @@
 #include "ab/ab_console.h"
 #include "ab/ab_buttons.h"
 #include "ab/ab_ui.h"
+#include "ab/ab_pads.h"
 
 /* the keyboard: the same keys upstream's SDL 1.2 platform binds, by scancode */
 static const struct in_default_bind in_sdl2_defbinds[] = {
@@ -823,12 +824,18 @@ void *plat_prepare_screenshot(int *w, int *h, int *bpp)
  * called only on a change, so the rumble runs until the next call turns it down */
 void plat_trigger_vibrate(int pad, int low, int high)
 {
-  if (!in_enable_vibration)
+  int lo = low ? 0xffff : 0, hi = high << 8;
+
+  if (pad < 0 || pad > 1)
     return;
+  /* the port's own switch and strength (ab_pads.c, the Controllers tab): Analog by its Vibration row,
+   * Custom always; a port that does not rumble is sent a stop, in case the row was turned off mid-rumble */
+  if (!ab_pad_rumble(pad, &lo, &hi))
+    lo = hi = 0;
   /* C11, round 3 (Marcus's review): "pad" here is the PS1 port (0-based); the SDL player argument
    * in_sdl2gc_rumble() wants is 1-based acceptance order, same as in_adev[]'s in pads_changed() above -
    * ab_pad_order_state[pad] + 1, not pad + 1, or a swapped setup would rumble the wrong physical pad. */
-  in_sdl2gc_rumble(ab_pad_order_state[pad] + 1, low ? 0xffff : 0, high << 8, 5000);
+  in_sdl2gc_rumble(ab_pad_order_state[pad] + 1, lo, hi, 5000);
 }
 
 void plat_minimize(void)

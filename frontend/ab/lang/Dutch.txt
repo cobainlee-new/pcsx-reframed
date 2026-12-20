@@ -262,3 +262,11 @@ rescan complete.=Opnieuw scannen voltooid.
 defaults restored=Standaardinstellingen hersteld.
 failed to load cheats=Cheats laden mislukt.
 Please wait...=Even geduld...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Aangepast
+Left stick as D-Pad=Linkerstick als D-pad
+Vibration strength=Sterkte trilfunctie
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=Een DualShock die trilt, met de linkerstick alleen als D-pad; werkt zodra het spel verdergaat
+The left stick works as the D-Pad, diagonals included=De linkerstick werkt als D-pad, diagonalen inbegrepen
+Rumble on a controller with motors, when the game asks for it=Trillen op een controller met motoren, wanneer het spel erom vraagt
+How strong the rumble is, 0-100% of what the game asks for=Hoe sterk het trillen is, 0-100% van wat het spel vraagt

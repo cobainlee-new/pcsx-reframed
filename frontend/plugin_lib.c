@@ -30,6 +30,7 @@
 #include "pcnt.h"
 #ifdef PSCLASSIC
 #include "ab/ab_buttons.h"
+#include "ab/ab_pads.h"
 #endif
 #include "ab/ab_scaler.h"
 #include "pl_gun_ts.h"
@@ -779,7 +780,11 @@ static void update_input(void)
 
 	in_update(actions);
 	if (in_type[0] == PSE_PAD_TYPE_ANALOGJOY || in_type[0] == PSE_PAD_TYPE_ANALOGPAD
-	    || in_type[1] == PSE_PAD_TYPE_ANALOGJOY || in_type[1] == PSE_PAD_TYPE_ANALOGPAD)
+	    || in_type[1] == PSE_PAD_TYPE_ANALOGJOY || in_type[1] == PSE_PAD_TYPE_ANALOGPAD
+#ifdef PSCLASSIC
+	    || ab_pads_want_analogs()	/* a Standard pad's stick as its D-Pad (ab_pads.c) */
+#endif
+	    )
 		update_analogs();
 	emu_act = actions[IN_BINDTYPE_EMU];
 	in_state_gun = emu_act & SACTION_GUN_MASK;
@@ -842,6 +847,9 @@ static void update_input(void)
 		if (in_state_gun & (1 << SACTION_GUN_B))
 			in_keystate[i] |= (1 << DKEY_CROSS);
 	}
+#ifdef PSCLASSIC
+	ab_pads_apply();	/* the left stick into the D-Pad, per port, after the swap above */
+#endif
 }
 #else /* MAEMO */
 extern void update_input(void);

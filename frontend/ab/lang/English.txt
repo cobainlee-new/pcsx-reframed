@@ -263,3 +263,11 @@ defaults restored=defaults restored
 failed to load cheats=failed to load cheats
 # the way out (Reset, power-off, Exit): shown while the resume point is written
 Please wait...=Please wait...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Custom
+Left stick as D-Pad=Left stick as D-Pad
+Vibration strength=Vibration strength
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on
+The left stick works as the D-Pad, diagonals included=The left stick works as the D-Pad, diagonals included
+Rumble on a controller with motors, when the game asks for it=Rumble on a controller with motors, when the game asks for it
+How strong the rumble is, 0-100% of what the game asks for=How strong the rumble is, 0-100% of what the game asks for

@@ -29,6 +29,7 @@
 #include "ab_ui.h"
 #include "ab_pad_battery.h"
 #include "ab_shaders.h"
+#include "ab_pads.h"
 #include "../../libpcsxcore/state_sony.h"
 
 /* our ids, past the menu.c enum's */
@@ -45,6 +46,13 @@ enum {
 	MA_AB_ENHANCE,
 	MA_AB_NOSEAMS,
 	MA_AB_DITHER,
+	/* the Controllers tab's per-port rows (ab_pads.h), shown by the controller's type (ab_pads_rows) */
+	MA_AB_P1_DPAD,
+	MA_AB_P1_VIB,
+	MA_AB_P1_VIBSTR,
+	MA_AB_P2_DPAD,
+	MA_AB_P2_VIB,
+	MA_AB_P2_VIBSTR,
 };
 
 #define AB_QUICK_SLOT 2		/* slot 0 is the resume point, 1 the launcher's copy of it */
@@ -81,6 +89,12 @@ static const char *men_ab_scanlines[] = { "Off", "1", "2", "3", NULL };
 static const char h_ab_scanline_l[] = "How much of the picture shows through the dark lines, 0-100%";
 static const char h_ab_pad[]     = "Standard (digital), analog (DualShock), a gun or nothing;"
                                    " takes effect when the game goes on";
+/* the Controller rows' help while Custom is picked (ab_pads_rows) */
+static const char h_ab_pad_custom[] = "A DualShock that rumbles, its left stick only a D-Pad;"
+                                      " takes effect when the game goes on";
+static const char h_ab_dpad[]    = "The left stick works as the D-Pad, diagonals included";
+static const char h_ab_vib[]     = "Rumble on a controller with motors, when the game asks for it";
+static const char h_ab_vibstr[]  = "How strong the rumble is, 0-100% of what the game asks for";
 /* the Exit row's help, on every platform (ab_buttons.h) */
 static const char h_ab_exit[]    = "Back to AutoBleem - holding the menu button for 2 seconds in the game"
                                    " does the same";
@@ -134,7 +148,13 @@ static menu_entry e_menu_ab[] =
 	mee_range_h   ("Scanline brightness",      MA_OPT_SCANLINE_LEVEL, scanline_level, 0, 100, h_ab_scanline_l),
 	mee_label     ("Controllers"),
 	mee_enum_h    ("Controller 1",             0,                   in_type_sel1, men_in_type_sel, h_ab_pad),
+	mee_onoff_h   ("Left stick as D-Pad",      MA_AB_P1_DPAD,       ab_pad_dpad[0], 1, h_ab_dpad),
+	mee_onoff_h   ("Vibration",                MA_AB_P1_VIB,        ab_pad_vib[0], 1, h_ab_vib),
+	mee_range_h   ("Vibration strength",       MA_AB_P1_VIBSTR,     ab_pad_vib_strength[0], 0, 100, h_ab_vibstr),
 	mee_enum_h    ("Controller 2",             0,                   in_type_sel2, men_in_type_sel, h_ab_pad),
+	mee_onoff_h   ("Left stick as D-Pad",      MA_AB_P2_DPAD,       ab_pad_dpad[1], 1, h_ab_dpad),
+	mee_onoff_h   ("Vibration",                MA_AB_P2_VIB,        ab_pad_vib[1], 1, h_ab_vib),
+	mee_range_h   ("Vibration strength",       MA_AB_P2_VIBSTR,     ab_pad_vib_strength[1], 0, 100, h_ab_vibstr),
 	mee_label     ("Settings"),
 	mee_handler_id_h("Save settings for this game", MA_AB_SAVECFG,  ab_menu_handler, h_ab_savecfg),
 	mee_handler_id_h("PCSX menu",              MA_AB_PCSX_MENU,     ab_menu_pcsx_handler, h_ab_pcsx),
@@ -1207,6 +1227,31 @@ static void ab_about_screen(const char *upstream_credits)
 	ab_wait_released();
 }
 
+/* The Controllers tab (2026-12-19): a controller's own rows follow its type - Standard shows "Left stick
+ * as D-Pad", Analog "Vibration" and its strength, Custom only the strength (its rumble and its stick are
+ * fixed on) - and the Controller row's help tells what Custom is while it is picked. Run before every
+ * frame of the top menu, so a type moved with Left/Right shows its rows at once. */
+static void ab_pads_rows(void)
+{
+	static const struct { int *sel; int dpad, vib, vibstr; } port[2] = {
+		{ &in_type_sel1, MA_AB_P1_DPAD, MA_AB_P1_VIB, MA_AB_P1_VIBSTR },
+		{ &in_type_sel2, MA_AB_P2_DPAD, MA_AB_P2_VIB, MA_AB_P2_VIBSTR },
+	};
+	int p, i;
+
+	ab_pads_resolve();
+	for (p = 0; p < 2; p++) {
+		int t = *port[p].sel;
+		me_enable(e_menu_ab, port[p].dpad,   t == AB_PAD_TYPE_STANDARD);
+		me_enable(e_menu_ab, port[p].vib,    t == AB_PAD_TYPE_ANALOG);
+		me_enable(e_menu_ab, port[p].vibstr, t == AB_PAD_TYPE_ANALOG || t == AB_PAD_TYPE_CUSTOM);
+		/* the Controller rows have no id of their own: found by the value they edit */
+		for (i = 0; e_menu_ab[i].name != NULL; i++)
+			if (e_menu_ab[i].var == port[p].sel)
+				e_menu_ab[i].help = t == AB_PAD_TYPE_CUSTOM ? h_ab_pad_custom : h_ab_pad;
+	}
+}
+
 /* me_loop_d() over our screen: the same keys, the same handler contract (1 from a handler = leave the
  * menu, which is the game going on or the run ending) */
 static int ab_menu_run(menu_entry *menu, int *menu_sel)
@@ -1224,6 +1269,8 @@ static int ab_menu_run(menu_entry *menu, int *menu_sel)
 	ab_menu_draw(menu, sel);
 	ab_wait_released();
 	for (;;) {
+		if (menu == e_menu_ab)
+			ab_pads_rows();
 		ab_menu_draw(menu, sel);
 		inp = in_menu_wait(PBTN_UP|PBTN_DOWN|PBTN_LEFT|PBTN_RIGHT|
 			PBTN_MOK|PBTN_MBACK|PBTN_MENU|PBTN_L|PBTN_R, NULL, 70);
@@ -1517,6 +1564,7 @@ static void ab_menu_loop_d(void)
 	me_enable(e_menu_ab, MA_MAIN_RESET_GAME, ready_to_go);
 	me_enable(e_menu_ab, MA_AB_DISC,      ready_to_go && CdromId[0]);
 	me_enable(e_menu_ab, MA_AB_FILTER,    plat_target.hwfilters != NULL);
+	ab_pads_rows();		/* before ab_menu_run picks its first row */
 	e_menu_ab[me_id2offset(e_menu_ab, MA_MAIN_EXIT)].help = h_ab_exit;
 #ifdef BUILTIN_GPU_NEON
 	me_enable(e_menu_ab, MA_AB_ENHANCE, gpu_plugsel == 0);	/* 0 is "builtin_gpu" */

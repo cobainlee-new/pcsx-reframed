@@ -259,3 +259,11 @@ rescan complete.=扫描完成。
 defaults restored=已恢复默认设置
 failed to load cheats=金手指加载失败
 Please wait...=请稍候...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=自定义
+Left stick as D-Pad=左摇杆作为十字键
+Vibration strength=震动强度
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=会震动的 DualShock，左摇杆仅作为十字键；在返回游戏后生效
+The left stick works as the D-Pad, diagonals included=左摇杆用作十字键，包括斜向
+Rumble on a controller with motors, when the game asks for it=在带马达的控制器上震动，当游戏要求时
+How strong the rumble is, 0-100% of what the game asks for=震动强度，为游戏要求的 0-100%

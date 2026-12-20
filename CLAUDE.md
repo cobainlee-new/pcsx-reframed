@@ -269,12 +269,13 @@ for `C:\` paths - a candidate for an upstream PR; the `ab_*` hooks: the argument
 default; `PCSX_MEMCARD_COUNT` instead of a fixed nine cards, 2 here), `frontend/main.h` (the macro's
 default, our three `SACTION_AB_*` values), `frontend/menu.c` (the `ab_config_loaded` hook, two action
 names, the game's own config - its name, load order, the merging save and binary files, see "A game's
-config" -, the save leaving out the HUD bits `AB_PERF_OVERLAY` turned on, `men_soft_filter`'s five names on every platform; `menu_init` keeps the "Video output mode" row off
+config" -, the save leaving out the HUD bits `AB_PERF_OVERLAY` turned on, the Controllers tab's hooks - "Custom" in
+`men_in_type_sel`, its case in `menu_sync_config` with `ab_pads_sync()`, `ab_pads_defaults()`, six config keys -, `men_soft_filter`'s five names on every platform; `menu_init` keeps the "Video output mode" row off
 when the platform has no `vout_methods` - ours has none, and upstream's `MENU_SHOW_VOUTMODE` default of 1
 re-enabled the row with a NULL name list, which crashed the PCSX menu's [Display] page on every target,
 found on the console with r26-alpha1 - a PR candidate), `frontend/menu.h` (`SOFT_FILTER_HQ2X/HQ3X`),
 `frontend/plugin_lib.c` (`ab_frame_tick()`; the analog tables at 4 and `update_analogs()` over both
-players; `pl_scanlines_by_plat`; the smoothing: `ab_soft_scale_factor()` in `pl_vout_set_mode`,
+players; `ab_pads_want_analogs()`/`ab_pads_apply()` in `update_input()`; `pl_scanlines_by_plat`; the smoothing: `ab_soft_scale_factor()` in `pl_vout_set_mode`,
 `ab_soft_blit()` in the flip in place of the `HAVE_NEON32` scalers, `resolution_ok()` against
 `PL_VOUT_MAX_*`, the 4:3 layer rule from the PSX line count), `frontend/plugin_lib.h` (the same tables,
 `pl_scanlines_by_plat`, `PL_VOUT_MAX_W/H`), `frontend/menu.c` also `#include`s `ab/ab_menu.c` and
@@ -371,6 +372,23 @@ classic pcsx-ab ignores the key (its own dither lives in `gpu_peops.iUseDither`)
 (`ab_rows_take`/`ab_rows_commit`, like Scaling) that is written back before a save and when the menu closes,
 only if it was moved; the GPU takes it when the game goes on (`plugin_call_rearmed_cbs`). The config log line
 says `dithering=N`.
+
+**The Controllers tab's per-port rows** (2026-12-19, `feature/controllers-tab` off `v2.0.0-alpha1.1`,
+`frontend/ab/ab_pads.c`): under each Controller row, rows that follow its type (`ab_pads_rows()` before every
+frame of the top menu, `me_enable`) - **Standard**: "Left stick as D-Pad"; **Analog**: "Vibration" and
+"Vibration strength" 0-100 (wraps at the ends like Scanline brightness, the owner's call; 0 = a stop); **Custom**, a sixth type appended after
+"None" in `men_in_type_sel` (`AB_PAD_TYPE_CUSTOM` = 5, so older cfgs keep their numbers; it is a
+`PSE_PAD_TYPE_ANALOGPAD`, the only pad games rumble): vibration always on, the left stick *only* a D-Pad
+(reported centred to the game), only the strength row. Keys per port in `pcsx.custom.cfg`: `in_dpad_emu1/2`,
+`in_vibration1/2` (-1/absent = upstream's `in_enable_vibration`, which still has no row on this platform -
+`MENU_SHOW_VIBRATION` is 0), `in_vib_strength1/2` (hex like every key: 100 is written `64`; a hand-written
+decimal is clamped). The stick-as-D-Pad is ours, per port, on `in_analog_left[]` after the swap
+(`ab_pads_apply()` at the end of `update_input()`; `update_analogs()` also runs when a Standard port wants it),
+not libpicofe's `IN_CFG_ANALOG_MAP_ULDR` (per device, toggled by every menu, ignored by `in_sdl2gc`): eight
+45-degree sectors outside a round dead zone (catches at 40 %, lets go under 30 %, a sector holds 6 degrees
+past its edge) - fixed values, no rows (the owner's call). `plat_trigger_vibrate()` asks `ab_pad_rumble()`
+for the port's switch and scales both motors by its strength; a port that does not rumble is sent a stop.
+Run on the console 2026-12-20 (the owner, several games): as designed.
 
 Also: `lastcdimg.txt` is not rewritten at start when it already names the disc, and stdout is
 line-buffered off Windows (`ab_args_take`).

@@ -262,3 +262,11 @@ rescan complete.=Sökningen slutförd.
 defaults restored=Standardinställningar återställda
 failed to load cheats=Det gick inte att läsa in fusk
 Please wait...=Vänta...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Anpassad
+Left stick as D-Pad=Vänster spak som styrkors
+Vibration strength=Vibrationsstyrka
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=En DualShock som vibrerar, med vänster spak bara som styrkors; gäller när spelet fortsätter
+The left stick works as the D-Pad, diagonals included=Vänster spak fungerar som styrkors, diagonaler inräknade
+Rumble on a controller with motors, when the game asks for it=Vibration på en handkontroll med motorer, när spelet ber om det
+How strong the rumble is, 0-100% of what the game asks for=Hur stark vibrationen är, 0-100% av vad spelet ber om

@@ -261,3 +261,11 @@ rescan complete.=vyhľadávanie dokončené.
 defaults restored=predvolené nastavenia obnovené
 failed to load cheats=nepodarilo sa načítať cheaty
 Please wait...=Čakajte prosím...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Vlastný
+Left stick as D-Pad=Ľavá páčka ako D-Pad
+Vibration strength=Sila vibrácií
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=DualShock, ktorý vibruje, ľavá páčka len ako D-Pad; platí po návrate do hry
+The left stick works as the D-Pad, diagonals included=Ľavá páčka funguje ako D-Pad, vrátane uhlopriečok
+Rumble on a controller with motors, when the game asks for it=Vibrácie na ovládači s motorčekmi, keď o ne hra požiada
+How strong the rumble is, 0-100% of what the game asks for=Sila vibrácií, 0-100 % toho, čo hra požaduje

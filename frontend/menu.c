@@ -49,6 +49,7 @@
 #include "revision.h"
 #ifdef PSCLASSIC
 #include "ab/ab_config.h"
+#include "ab/ab_pads.h"
 #endif
 
 #define REARMED_BIRTHDAY_TIME 1293306830	/* 25 Dec 2010 */
@@ -323,6 +324,9 @@ static void menu_sync_config(void)
 	Config.cycle_multiplier = 10000 / psx_clock;
 
 	switch (in_type_sel1) {
+#ifdef PSCLASSIC
+	case AB_PAD_TYPE_CUSTOM:	/* a DualShock: games rumble only one (ab_pads.h) */
+#endif
 	case 1:  in_type[0] = PSE_PAD_TYPE_ANALOGPAD; break;
 	case 2:  in_type[0] = PSE_PAD_TYPE_GUNCON;    break;
 	case 3:  in_type[0] = PSE_PAD_TYPE_GUN;       break;
@@ -330,12 +334,18 @@ static void menu_sync_config(void)
 	default: in_type[0] = PSE_PAD_TYPE_STANDARD;
 	}
 	switch (in_type_sel2) {
+#ifdef PSCLASSIC
+	case AB_PAD_TYPE_CUSTOM:
+#endif
 	case 1:  in_type[1] = PSE_PAD_TYPE_ANALOGPAD; break;
 	case 2:  in_type[1] = PSE_PAD_TYPE_GUNCON;    break;
 	case 3:  in_type[1] = PSE_PAD_TYPE_GUN;       break;
 	case 4:  in_type[1] = PSE_PAD_TYPE_NONE;      break;
 	default: in_type[1] = PSE_PAD_TYPE_STANDARD;
 	}
+#ifdef PSCLASSIC
+	ab_pads_sync(in_type_sel1, in_type_sel2);
+#endif
 	if (in_evdev_allow_abs_only != allow_abs_only_old) {
 		in_probe();
 		allow_abs_only_old = in_evdev_allow_abs_only;
@@ -376,6 +386,9 @@ static void menu_set_defconfig(void)
 	region = 0;
 	in_type_sel1 = in_type_sel2 = 0;
 	in_evdev_allow_abs_only = 0;
+#ifdef PSCLASSIC
+	ab_pads_defaults();
+#endif
 
 	menu_sync_config();
 }
@@ -441,6 +454,13 @@ static const struct {
 	CE_INTVAL(scanline_level),
 #ifdef PSCLASSIC
 	CE_INTVAL_N("sonyhacks", ab_opts.sonyhacks),	/* the launcher's per-game switch, or -sonyhacks (ab_hacks.h) */
+	/* the Controllers tab's per-port rows (ab_pads.h) */
+	CE_INTVAL_N("in_dpad_emu1", ab_pad_dpad[0]),
+	CE_INTVAL_N("in_dpad_emu2", ab_pad_dpad[1]),
+	CE_INTVAL_N("in_vibration1", ab_pad_vib[0]),
+	CE_INTVAL_N("in_vibration2", ab_pad_vib[1]),
+	CE_INTVAL_N("in_vib_strength1", ab_pad_vib_strength[0]),
+	CE_INTVAL_N("in_vib_strength2", ab_pad_vib_strength[1]),
 #endif
 	CE_INTVAL(plat_target.vout_method),
 	CE_INTVAL(plat_target.hwfilter),
@@ -1421,6 +1441,9 @@ static const char *men_in_type_sel[] = {
 	"GunCon",
 	"Konami Gun",
 	"None",
+#ifdef PSCLASSIC
+	"Custom",	/* AB_PAD_TYPE_CUSTOM: last, so the saved numbers above keep their meaning */
+#endif
 	NULL
 };
 static const char h_nub_btns[] = "Experimental, keep this OFF if unsure. Select rescan after change.";

@@ -262,3 +262,11 @@ rescan complete.=Ny gennemsøgning fuldført.
 defaults restored=Standardindstillinger gendannet.
 failed to load cheats=Snydekoder kunne ikke indlæses.
 Please wait...=Vent venligst...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Brugerdefineret
+Left stick as D-Pad=Venstre stik som D-Pad
+Vibration strength=Vibrationsstyrke
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=En DualShock, der vibrerer, med venstre stik kun som D-Pad; gælder, når spillet fortsætter
+The left stick works as the D-Pad, diagonals included=Venstre stik fungerer som D-Pad, inklusive diagonaler
+Rumble on a controller with motors, when the game asks for it=Vibration på en controller med motorer, når spillet beder om det
+How strong the rumble is, 0-100% of what the game asks for=Hvor kraftig vibrationen er, 0-100 % af det, spillet beder om

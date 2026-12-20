@@ -260,3 +260,11 @@ rescan complete.=tarama tamamlandı.
 defaults restored=varsayılanlar geri yüklendi
 failed to load cheats=hileler yüklenemedi
 Please wait...=Lütfen bekleyin...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Özel
+Left stick as D-Pad=Sol analog D-Pad olarak
+Vibration strength=Titreşim gücü
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=Titreşen bir DualShock, sol analog yalnızca D-Pad olarak; oyun devam edince geçerli olur
+The left stick works as the D-Pad, diagonals included=Sol analog, çaprazlar dahil D-Pad gibi çalışır
+Rumble on a controller with motors, when the game asks for it=Motorlu bir kontrolcüde, oyun istediğinde titreşim
+How strong the rumble is, 0-100% of what the game asks for=Titreşimin gücü, oyunun istediğinin %0-100'ü

@@ -261,3 +261,11 @@ defaults restored=Przywrócono ustawienia domyślne.
 failed to load cheats=Nie udało się wczytać kodów.
 # the way out (Reset, power-off, Exit): shown while the resume point is written
 Please wait...=Proszę czekać...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Własny
+Left stick as D-Pad=Lewy drążek jako D-Pad
+Vibration strength=Siła wibracji
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=DualShock z wibracjami, lewy drążek tylko jako D-Pad; działa po powrocie do gry
+The left stick works as the D-Pad, diagonals included=Lewy drążek działa jak D-Pad, łącznie z przekątnymi
+Rumble on a controller with motors, when the game asks for it=Wibracje na kontrolerze z silniczkami, gdy gra o nie poprosi
+How strong the rumble is, 0-100% of what the game asks for=Siła wibracji, 0-100% tego, czego żąda gra

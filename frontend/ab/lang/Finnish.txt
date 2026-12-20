@@ -262,3 +262,11 @@ rescan complete.=Uudelleentarkistus valmis.
 defaults restored=Oletusasetukset palautettu
 failed to load cheats=Huijausten lataaminen epäonnistui
 Please wait...=Odota...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Mukautettu
+Left stick as D-Pad=Vasen sauva ristiohjaimena
+Vibration strength=Tärinän voimakkuus
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=Täristävä DualShock, jonka vasen sauva toimii vain ristiohjaimena; tulee voimaan, kun peli jatkuu
+The left stick works as the D-Pad, diagonals included=Vasen sauva toimii ristiohjaimena, myös vinosuunnat
+Rumble on a controller with motors, when the game asks for it=Tärinä moottoreilla varustetussa ohjaimessa, kun peli pyytää sitä
+How strong the rumble is, 0-100% of what the game asks for=Tärinän voimakkuus, 0-100% siitä, mitä peli pyytää

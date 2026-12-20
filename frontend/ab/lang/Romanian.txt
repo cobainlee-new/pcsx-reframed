@@ -261,3 +261,11 @@ rescan complete.=Rescanare finalizată.
 defaults restored=Setările implicite au fost restaurate
 failed to load cheats=Încărcarea cheat-urilor a eșuat
 Please wait...=Vă rugăm așteptați...
+# the Controllers tab's per-port rows (ab_pads.h)
+Custom=Personalizat
+Left stick as D-Pad=Stick stânga ca D-Pad
+Vibration strength=Intensitate vibrații
+A DualShock that rumbles, its left stick only a D-Pad; takes effect when the game goes on=Un DualShock care vibrează, cu stickul stâng doar ca D-Pad; se aplică la reluarea jocului
+The left stick works as the D-Pad, diagonals included=Stickul stâng funcționează ca D-Pad, inclusiv pe diagonale
+Rumble on a controller with motors, when the game asks for it=Vibrații pe un controler cu motoare, când jocul le cere
+How strong the rumble is, 0-100% of what the game asks for=Cât de puternice sunt vibrațiile, 0-100% din cât cere jocul
