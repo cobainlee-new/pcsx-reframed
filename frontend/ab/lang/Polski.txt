@@ -269,3 +269,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=Lewy drążek działa jak D-Pad, łącznie z przekątnymi
 Rumble on a controller with motors, when the game asks for it=Wibracje na kontrolerze z silniczkami, gdy gra o nie poprosi
 How strong the rumble is, 0-100% of what the game asks for=Siła wibracji, 0-100% tego, czego żąda gra
+Overlay=Nakładka
+Overlay intensity=Intensywność nakładki
+How strongly the overlay covers the game, 0-100%=Jak mocno nakładka zakrywa grę, 0-100%
+Overlay image=Obraz nakładki
+Shows a picture over the game, like a frame at its sides=Pokazuje obraz na grze, na przykład ramkę po bokach
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=Krzyżyk otwiera listę obrazów z folderu Overlays na pendrivie; Lewo/Prawo wybiera następny
+Page=Strona
+This picture cannot be shown=Tego obrazu nie można pokazać
+No pictures yet: copy PNG files to the Overlays folder on the stick=Nie ma jeszcze obrazów: skopiuj pliki PNG do folderu Overlays na pendrivie
+Only with the overlay on=Tylko z włączoną nakładką
+Not found=Nie znaleziono

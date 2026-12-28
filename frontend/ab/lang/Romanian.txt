@@ -269,3 +269,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=Stickul stâng funcționează ca D-Pad, inclusiv pe diagonale
 Rumble on a controller with motors, when the game asks for it=Vibrații pe un controler cu motoare, când jocul le cere
 How strong the rumble is, 0-100% of what the game asks for=Cât de puternice sunt vibrațiile, 0-100% din cât cere jocul
+Overlay=Overlay
+Overlay intensity=Intensitatea overlay-ului
+How strongly the overlay covers the game, 0-100%=Cât de mult acoperă overlay-ul jocul, 0-100%
+Overlay image=Imaginea overlay-ului
+Shows a picture over the game, like a frame at its sides=Arată o imagine peste joc, ca o ramă pe laterale
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=X deschide lista imaginilor din dosarul Overlays de pe stick; Stânga/Dreapta alege următoarea
+Page=Pagina
+This picture cannot be shown=Această imagine nu poate fi afișată
+No pictures yet: copy PNG files to the Overlays folder on the stick=Încă nu există imagini: copiază fișiere PNG în dosarul Overlays pe stick
+Only with the overlay on=Doar cu overlay-ul pornit
+Not found=Negăsită

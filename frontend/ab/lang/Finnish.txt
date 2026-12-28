@@ -270,3 +270,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=Vasen sauva toimii ristiohjaimena, myös vinosuunnat
 Rumble on a controller with motors, when the game asks for it=Tärinä moottoreilla varustetussa ohjaimessa, kun peli pyytää sitä
 How strong the rumble is, 0-100% of what the game asks for=Tärinän voimakkuus, 0-100% siitä, mitä peli pyytää
+Overlay=Overlay
+Overlay intensity=Overlayn voimakkuus
+How strongly the overlay covers the game, 0-100%=Kuinka vahvasti overlay peittää pelin, 0-100%
+Overlay image=Overlay-kuva
+Shows a picture over the game, like a frame at its sides=Näyttää kuvan pelin päällä, esimerkiksi kehyksen sivuilla
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=Risti avaa luettelon USB-tikun Overlays-kansion kuvista; Vasen/Oikea valitsee seuraavan
+Page=Sivu
+This picture cannot be shown=Tätä kuvaa ei voi näyttää
+No pictures yet: copy PNG files to the Overlays folder on the stick=Ei vielä kuvia: kopioi PNG-tiedostoja kansioon Overlays USB-tikulla
+Only with the overlay on=Vain kun overlay on päällä
+Not found=Ei löytynyt

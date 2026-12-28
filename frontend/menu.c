@@ -50,6 +50,7 @@
 #ifdef PSCLASSIC
 #include "ab/ab_config.h"
 #include "ab/ab_pads.h"
+#include "ab/ab_overlay.h"
 #endif
 
 #define REARMED_BIRTHDAY_TIME 1293306830	/* 25 Dec 2010 */
@@ -388,6 +389,7 @@ static void menu_set_defconfig(void)
 	in_evdev_allow_abs_only = 0;
 #ifdef PSCLASSIC
 	ab_pads_defaults();
+	ab_overlay_defaults();
 #endif
 
 	menu_sync_config();
@@ -525,6 +527,12 @@ static const struct {
 	CE_INTVAL(psx_clock),
 	CE_INTVAL(ndrc_g.hacks),
 	CE_INTVAL(in_enable_vibration),
+#ifdef PSCLASSIC
+	/* the game's overlay (ab_overlay.h); last, so no other key is looked for in the file's name */
+	CE_INTVAL_N("ab_ovl_on", ab_overlay_enabled),
+	CE_INTVAL_N("ab_ovl_level", ab_overlay_level),	/* not "ab_overlay_...": menu_load_config finds a key by strstr() */
+	{ "ab_overlay", sizeof(ab_overlay), ab_overlay },
+#endif
 };
 
 static char *get_cd_label(void)
@@ -2523,6 +2531,12 @@ int menu_load_cd_image(const char *fname, const char *exe_save_path)
 	/* AutoBleem's pcsx.cfg, then the game's own config over it when it has one: a key it lacks keeps the
 	 * launcher's value (ab_config.h) */
 	menu_load_config(0);
+	/* between them the overlay G-Drive Downloader chose for the game (ab_overlay.h) */
+	{
+		char path[MAXPATHLEN];
+		emu_make_path(path, sizeof(path), PCSX_DOT_DIR, AB_OVERLAY_CFG);
+		ab_overlay_config(path);
+	}
 	menu_load_config(1);
 #else
 	if (menu_load_config(1) != 0)

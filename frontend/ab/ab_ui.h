@@ -97,6 +97,10 @@ void ab_ui_cut_panel(struct ab_canvas *c, int x, int y, int w, int h, int cut, i
  * (pitch w; bilinear, centred, the overhang cropped); 0 and `dst` untouched when there is no image */
 int ab_ui_background(unsigned short *dst, int w, int h);
 
+/* a PNG or JPEG stretched to w x h as ARGB8888, its alpha at `level` percent; malloc()ed, NULL (and a line in
+ * the log) when it cannot be read (the overlay, ab_overlay.h) */
+unsigned int *ab_ui_image_argb(const char *path, int w, int h, int level);
+
 #define AB_RGB565(r, g, b) ((unsigned short)((((r) & 0xf8) << 8) | (((g) & 0xfc) << 3) | ((b) >> 3)))
 
 #endif

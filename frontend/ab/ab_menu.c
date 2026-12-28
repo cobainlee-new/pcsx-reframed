@@ -30,6 +30,7 @@
 #include "ab_pad_battery.h"
 #include "ab_shaders.h"
 #include "ab_pads.h"
+#include "ab_overlay.h"
 #include "../../libpcsxcore/state_sony.h"
 
 /* our ids, past the menu.c enum's */
@@ -53,6 +54,9 @@ enum {
 	MA_AB_P2_DPAD,
 	MA_AB_P2_VIB,
 	MA_AB_P2_VIBSTR,
+	MA_AB_OVERLAY,
+	MA_AB_OVERLAY_IMAGE,
+	MA_AB_OVERLAY_LEVEL,
 };
 
 #define AB_QUICK_SLOT 2		/* slot 0 is the resume point, 1 the launcher's copy of it */
@@ -85,6 +89,13 @@ static const char *men_ab_scaler[] = { "1x1", "Integer 2x", "4:3", "Integer 4:3"
 static const char h_ab_scaler[]  = "1x1: the PlayStation's pixels as they are. Integer: whole multiples"
                                    " only (sharpest). 4:3: as the PlayStation drew it. Fullscreen: the whole"
                                    " screen";
+/* the overlay (ab_overlay.h): on/off, then the image from the list ab_rows_take makes - the row edits the
+ * list's index, the setting is the file's name */
+static int ab_overlay_sel, ab_overlay_n;
+static const char *men_ab_overlay[AB_OVERLAY_MAX + 2] = { "None", NULL };
+static const char h_ab_overlay[] = "Shows a picture over the game, like a frame at its sides";
+static const char h_ab_overlay_i[] = "Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one";
+static const char h_ab_overlay_l[] = "How strongly the overlay covers the game, 0-100%";
 static const char *men_ab_scanlines[] = { "Off", "1", "2", "3", NULL };
 static const char h_ab_scanline_l[] = "How much of the picture shows through the dark lines, 0-100%";
 static const char h_ab_pad[]     = "Standard (digital), analog (DualShock), a gun or nothing;"
@@ -121,6 +132,8 @@ static const char h_ab_dither[] = "The PlayStation's fine dot pattern that hides
                                   " game uses it. Always: on everything. Off: flat colours";
 /* why a row is greyed */
 static const char ab_why_crt[]   = "Off while a CRT filter is on";
+static const char ab_why_no_overlays[] = "No pictures yet: copy PNG files to the Overlays folder on the stick";
+static const char ab_why_overlay_off[] = "Only with the overlay on";
 static const char ab_why_1x[]    = "Only with the 2x resolution";
 static const char ab_why_display[] = "The console's resolution is chosen in AutoBleem's settings";
 
@@ -146,6 +159,9 @@ static menu_entry e_menu_ab[] =
 	mee_cust_h    ("Filter",                   MA_AB_FILTER,        ab_menu_handler, ab_filter_name, h_ab_filter),
 	mee_enum_h    ("Scanlines",                MA_OPT_SCANLINES,    scanlines, men_ab_scanlines, h_ab_scanlines),
 	mee_range_h   ("Scanline brightness",      MA_OPT_SCANLINE_LEVEL, scanline_level, 0, 100, h_ab_scanline_l),
+	mee_onoff_h   ("Overlay",                  MA_AB_OVERLAY,       ab_overlay_enabled, 1, h_ab_overlay),
+	mee_enum_h    ("Overlay image",            MA_AB_OVERLAY_IMAGE, ab_overlay_sel, men_ab_overlay, h_ab_overlay_i),
+	mee_range_h   ("Overlay intensity",        MA_AB_OVERLAY_LEVEL, ab_overlay_level, 0, 100, h_ab_overlay_l),
 	mee_label     ("Controllers"),
 	mee_enum_h    ("Controller 1",             0,                   in_type_sel1, men_in_type_sel, h_ab_pad),
 	mee_onoff_h   ("Left stick as D-Pad",      MA_AB_P1_DPAD,       ab_pad_dpad[0], 1, h_ab_dpad),
@@ -227,6 +243,11 @@ static const char *ab_row_blocked(const menu_entry *e)
 		return ab_why_1x;
 	if (e->id == MA_AB_DISPLAY && ab_console_present())
 		return ab_why_display;
+	/* (on without a picture left can still be turned off) */
+	if (ab_overlay_n == 0 && ((e->id == MA_AB_OVERLAY && !ab_overlay_enabled) || e->id == MA_AB_OVERLAY_IMAGE))
+		return ab_why_no_overlays;
+	if (e->id == MA_AB_OVERLAY_LEVEL && !ab_overlay_enabled)
+		return ab_why_overlay_off;
 	if (!ab_filter_is_crt(plat_target.hwfilter))
 		return NULL;
 	if (e->id == MA_OPT_SCANLINES || e->id == MA_OPT_SCANLINE_LEVEL)
@@ -260,15 +281,31 @@ static void ab_snap_take(void)
 }
 
 /* The rows that edit a copy of their setting: Scaling is g_scaler without "custom" (a custom layer shows as
- * 4:3 and is left alone unless the row was moved), Dithering an unsigned char. The copies are taken when
- * the menu shows and written back only when a row was moved - the PCSX menu beneath may have changed the
+ * 4:3 and is left alone unless the row was moved), Dithering an unsigned char, Overlay image a file's
+ * name (one that is not there now shows as "Not found", last in the list, and is kept the same way). The
+ * copies are taken when the menu shows and written back only when a row was moved - the PCSX menu beneath may have changed the
  * setting itself meanwhile - before a save and when the menu closes. */
-static int ab_scaler_shown, ab_dither_shown;
+static int ab_scaler_shown, ab_dither_shown, ab_overlay_shown;
 
 static void ab_rows_take(void)
 {
+	int i;
+
 	ab_scaler_sel = ab_scaler_shown = g_scaler <= SCALE_FULLSCREEN ? g_scaler : SCALE_4_3;
 	ab_dither_sel = ab_dither_shown = pl_rearmed_cbs.dithering <= 2 ? pl_rearmed_cbs.dithering : 1;
+	/* the overlays folder as it is now */
+	ab_overlay_n = ab_overlay_scan();
+	ab_overlay_sel = ab_overlay_chosen() ? ab_overlay_n : 0;
+	for (i = 0; i < ab_overlay_n; i++) {
+		men_ab_overlay[i] = ab_overlay_label(i);
+		if (strcmp(ab_overlay_file(i), ab_overlay) == 0)
+			ab_overlay_sel = i;
+	}
+	if (ab_overlay_sel == ab_overlay_n)
+		men_ab_overlay[i++] = ab_overlay_chosen() ? "Not found" : "None";
+	men_ab_overlay[i] = NULL;
+	ab_overlay_shown = ab_overlay_sel;
+	ab_overlay_level = ab_overlay_level_get();
 }
 
 static void ab_rows_commit(void)
@@ -278,6 +315,12 @@ static void ab_rows_commit(void)
 	/* the GPU takes it when the game goes on (menu_prepare_emu -> plugin_call_rearmed_cbs) */
 	if (ab_dither_sel != ab_dither_shown)
 		pl_rearmed_cbs.dithering = ab_dither_shown = ab_dither_sel;
+	/* turned on and never chosen: the image the row shows, the first */
+	if (ab_overlay_sel < ab_overlay_n &&
+	    (ab_overlay_sel != ab_overlay_shown || (ab_overlay_enabled && !ab_overlay_chosen()))) {
+		snprintf(ab_overlay, sizeof(ab_overlay), "%s", ab_overlay_file(ab_overlay_sel));
+		ab_overlay_shown = ab_overlay_sel;
+	}
 }
 
 /* the game's own config, pcsx.custom.cfg - what every save in these menus writes (ab_config.h) */
@@ -1159,6 +1202,202 @@ static void ab_menu_draw(const menu_entry *menu, int sel)
 	menu_draw_end();
 }
 
+/* ---- the overlays' window ----
+ *
+ * Cross on "Overlay image": the folder's pictures a page at a time with their whole names, the one under the
+ * cursor over the game's last frame on the right. Up/Down a picture (round at the ends), Left/Right or L1/R1 a
+ * page, Cross takes it - which turns the overlay on, whatever it was - and Circle leaves all as it was. The
+ * picture is only read when the cursor has rested on it: decoding one takes the console a good part of a
+ * second, and nobody waits for the ones passed over. */
+#define AB_OVL_ROWS     12
+#define AB_OVL_REST_MS  220
+
+/* the game's last frame as the television shows it, 16:9, with the overlay over it; px NULL: without */
+static void ab_draw_tv(struct ab_canvas *c, int x, int y, int w, int h, const unsigned int *px)
+{
+	int gw = g_scaler == SCALE_FULLSCREEN ? w : h * 4 / 3, gx = (w - gw) / 2, tx, ty;
+
+	for (ty = 0; ty < h; ty++) {
+		unsigned short *d = c->fb + (size_t)(y + ty) * c->pitch + x;
+		const unsigned short *srow = ab_snap != NULL ? ab_snap + (size_t)(ty * ab_snap_h / h) * ab_snap_w : NULL;
+		for (tx = 0; tx < w; tx++) {
+			unsigned short p = srow != NULL && tx >= gx && tx < gx + gw ? srow[(tx - gx) * ab_snap_w / gw] : 0;
+			if (px != NULL) {
+				unsigned int o = px[(size_t)ty * w + tx], a = o >> 24, r, g, b;
+				r = ((o >> 16 & 0xff) * a + (p >> 11) * 255 / 31 * (255 - a)) / 255;
+				g = ((o >> 8 & 0xff) * a + (p >> 5 & 0x3f) * 255 / 63 * (255 - a)) / 255;
+				b = ((o & 0xff) * a + (p & 0x1f) * 255 / 31 * (255 - a)) / 255;
+				p = AB_RGB565(r, g, b);
+			}
+			d[tx] = p;
+		}
+	}
+}
+
+/* an image's name in a row: smaller down to 80 %, then cut */
+static void ab_text_row(struct ab_canvas *c, int x, int y, int row_h, const char *name, int px, int room, unsigned short col)
+{
+	char cut[sizeof(ab_overlay) + 4];
+	int npx = px, len = (int)strlen(name);
+
+	while (npx > px * 8 / 10 && ab_text_width(name, npx) > room)
+		npx--;
+	snprintf(cut, sizeof(cut), "%s", name);
+	while (len > 1 && ab_text_width(cut, npx) > room) {
+		do
+			len--;
+		while (len > 1 && ((unsigned char)name[len] & 0xc0) == 0x80);
+		snprintf(cut, sizeof(cut), "%.*s...", len, name);
+	}
+	ab_text(c, x, y + (row_h - npx) / 2, AB_UI_LEFT, cut, npx, col);
+}
+
+static const char *ab_overlay_name(int i)
+{
+	static char name[sizeof(ab_overlay)];
+	snprintf(name, sizeof(name), "%.*s", (int)strlen(ab_overlay_file(i)) - 4, ab_overlay_file(i));
+	return name;
+}
+
+/* the preview's size on this canvas */
+static void ab_overlay_preview_size(int *w, int *h)
+{
+	float s = g_menuscreen_h / 720.0f;
+	*w = (int)(560 * s);
+	*h = *w * 9 / 16;
+}
+
+/* px the picture under the cursor, NULL while it is not read (read = 0) or when it cannot be shown */
+static void ab_draw_overlays(int sel, int now, const unsigned int *px, int read)
+{
+	struct ab_canvas c;
+	int page = sel / AB_OVL_ROWS, pages = (ab_overlay_n + AB_OVL_ROWS - 1) / AB_OVL_ROWS, i, x, y, w, h, row_h, fr, tpx, chip;
+	char buf[64];
+	float s;
+
+	ab_debug_screen("overlays");
+	menu_sel_name = ab_overlay_file(sel);
+	c = ab_screen_begin();
+	s = c.h / 720.0f;
+	row_h = (int)(38 * s);
+	tpx = row_h * 7 / 10;
+
+	/* the list: its title and place over the panel */
+	x = (int)(32 * s);
+	y = (int)(AB_PANEL_TOP * s);
+	w = (int)(588 * s);
+	ab_text_shadow(&c, x + (int)(8 * s), y, AB_UI_LEFT, ab_ui_tr("Overlay image"), (int)(22 * s), ab_col_accent);
+	snprintf(buf, sizeof(buf), "%s %d / %d  \xc2\xb7  %d / %d", ab_ui_tr("Page"), page + 1, pages, sel + 1, ab_overlay_n);
+	ab_text_shadow(&c, x + w - (int)(8 * s), y, AB_UI_RIGHT, buf, (int)(22 * s), ab_col_text);
+	y += (int)(36 * s);
+	h = AB_OVL_ROWS * row_h + (int)(40 * s);
+	ab_panel(&c, x, y, w, h, s);
+	if (page > 0)
+		ab_chevron(&c, x + w / 2, y + (int)(6 * s), (int)(7 * s), 1);
+	if (page < pages - 1)
+		ab_chevron(&c, x + w / 2, y + h - (int)(13 * s), (int)(7 * s), 0);
+	y += (int)(20 * s);
+	for (i = page * AB_OVL_ROWS; i < ab_overlay_n && i < (page + 1) * AB_OVL_ROWS; i++, y += row_h) {
+		if (i == sel)
+			ab_ui_cut_panel(&c, x + (int)(AB_ROW_INSET * s), y, w - 2 * (int)(AB_ROW_INSET * s), row_h,
+				(int)(AB_ROW_CUT * s), ab_rim(s), ab_col_select_rim, ab_col_row, AB_ROW_ALPHA);
+		/* the one the game has: a dot before its name */
+		if (i == now)
+			ab_ui_fill(&c, x + (int)(27 * s), y + row_h / 2 - (int)(5 * s), (int)(10 * s), (int)(10 * s), (int)(5 * s), ab_col_accent, 255);
+		ab_text_row(&c, x + (int)(46 * s), y, row_h, ab_overlay_name(i), tpx, w - (int)(78 * s), i == sel ? ab_col_text : ab_col_name);
+	}
+
+	/* the game with it */
+	ab_overlay_preview_size(&w, &h);
+	x = c.w - (int)(48 * s) - w;
+	y = (int)(66 * s);
+	fr = (int)(6 * s);
+	ab_ui_fill(&c, x - fr, y - fr, w + 2 * fr, h + 2 * fr, 0, ab_col_accent, 255);
+	ab_draw_tv(&c, x, y, w, h, px);
+	y += h + fr + (int)(20 * s);
+	ab_text_wrap(&c, x, y, ab_overlay_name(sel), (int)(24 * s), w, 3, ab_col_text);
+	if (read && px == NULL)
+		ab_text_wrap(&c, x, y + (int)(96 * s), ab_ui_tr("This picture cannot be shown"), (int)(20 * s), w, 2, ab_col_accent);
+
+	/* the bar: Cross, Circle, and the two buttons that turn the page */
+	ab_footer(&c, ab_ui_tr("Select"), ab_ui_tr("Back"));
+	if (pages > 1) {
+		static const char *const lr[] = { "L1", "R1" };
+		int chip_h = (int)(28 * s), chip_w = (int)(42 * s), chip_px = (int)(18 * s), cy = (int)(AB_HINT_CY * s);
+		tpx = (int)(22 * s);
+		x = (int)(1236 * s) - ab_text_width(ab_ui_tr("Page"), tpx);
+		ab_text(&c, x, cy - tpx / 2, AB_UI_LEFT, ab_ui_tr("Page"), tpx, ab_col_text);
+		for (chip = 1; chip >= 0; chip--) {
+			x -= chip_w + (int)(10 * s);
+			ab_ui_cut_panel(&c, x, cy - chip_h / 2, chip_w, chip_h, (int)(AB_ROW_CUT * s), ab_rim(s), ab_col_select_rim, ab_col_row, AB_ROW_ALPHA);
+			ab_text(&c, x + chip_w / 2, cy - chip_px / 2, AB_UI_CENTER, lr[chip], chip_px, ab_col_text);
+		}
+	}
+	menu_draw_end();
+}
+
+/* in the menu's context, with images listed (ab_rows_take) */
+static void ab_overlay_screen(void)
+{
+	const int pages = (ab_overlay_n + AB_OVL_ROWS - 1) / AB_OVL_ROWS;
+	int now = ab_overlay_enabled && ab_overlay_sel < ab_overlay_n ? ab_overlay_sel : -1;
+	int sel = ab_overlay_sel < ab_overlay_n ? ab_overlay_sel : 0;
+	int read = 0, repeat = 0, w, h;
+	unsigned int *px = NULL, moved = plat_get_ticks_ms() - AB_OVL_REST_MS;
+
+	ab_wait_released();
+	ab_draw_overlays(sel, now, px, read);
+	while (!ab_console_power_off_requested) {
+		/* in_menu_wait() with an end to its wait: the picture is read while nothing is pressed */
+		int held = in_menu_keys_held(), inp, was = sel;
+		int rest = AB_OVL_REST_MS - (int)(plat_get_ticks_ms() - moved);
+
+		inp = in_menu_wait_any(NULL, held ? (repeat ? 70 : 450) : read ? 500 : rest > 0 ? rest : 1);
+		repeat = held != 0 && inp == held;
+		if (inp & PBTN_RDRAW)
+			ab_draw_overlays(sel, now, px, read);
+		if (!repeat) {
+			int fresh = inp & ~held;
+			if (fresh & (PBTN_MBACK|PBTN_MENU))
+				break;
+			if (fresh & PBTN_MOK) {
+				ab_overlay_sel = sel;
+				ab_overlay_enabled = 1;
+				if (ab_overlay_level == 0)
+					ab_overlay_level = 100;
+				ab_rows_commit();
+				break;
+			}
+			inp = fresh;
+		}
+		if (inp & PBTN_UP)
+			sel = (sel + ab_overlay_n - 1) % ab_overlay_n;
+		else if (inp & PBTN_DOWN)
+			sel = (sel + 1) % ab_overlay_n;
+		else if (pages > 1 && (inp & (PBTN_LEFT|PBTN_RIGHT|PBTN_L|PBTN_R))) {
+			/* the same row of the next page, round; the last page may be shorter */
+			int page = (sel / AB_OVL_ROWS + ((inp & (PBTN_RIGHT|PBTN_R)) ? 1 : pages - 1)) % pages;
+			sel = page * AB_OVL_ROWS + sel % AB_OVL_ROWS;
+			if (sel >= ab_overlay_n)
+				sel = ab_overlay_n - 1;
+		}
+		if (sel != was) {
+			free(px);
+			px = NULL;
+			read = 0;
+			moved = plat_get_ticks_ms();
+			ab_draw_overlays(sel, now, px, read);
+		} else if (!read && in_menu_keys_held() == 0 && plat_get_ticks_ms() - moved >= AB_OVL_REST_MS) {
+			ab_overlay_preview_size(&w, &h);
+			px = ab_overlay_load_file(ab_overlay_file(sel), w, h, ab_overlay_level > 0 ? ab_overlay_level_get() : 100);
+			read = 1;
+			ab_draw_overlays(sel, now, px, read);
+		}
+	}
+	free(px);
+	ab_wait_released();
+}
+
 /* The PCSX menu's About (upstream's Credits): our name, the version, the year, then upstream's credits,
  * on a panel in the middle of the menu's art */
 static void ab_about_screen(const char *upstream_credits)
@@ -1297,8 +1536,20 @@ static int ab_menu_run(menu_entry *menu, int *menu_sel)
 					sel = 0;
 			} while (!menu[sel].enabled || !menu[sel].selectable || !ab_in_tab(menu, sel));
 		}
+		if (menu[sel].id == MA_AB_OVERLAY_IMAGE && (inp & PBTN_MOK) && ab_overlay_n > 0) {
+			ab_overlay_screen();
+			continue;
+		}
 		if (ab_row_blocked(&menu[sel]) != NULL)
 			continue;	/* greyed: its value does not move (the help says why) */
+		if (menu[sel].id == MA_AB_OVERLAY_IMAGE && (inp & (PBTN_LEFT|PBTN_RIGHT))) {
+			/* a list of files, maybe a long one: round at its ends, unlike libpicofe's enums */
+			int n = 0;
+			while (men_ab_overlay[n] != NULL)
+				n++;
+			ab_overlay_sel = (ab_overlay_sel + ((inp & PBTN_RIGHT) ? 1 : n - 1)) % n;
+			continue;
+		}
 		if (inp & (PBTN_LEFT|PBTN_RIGHT|PBTN_L|PBTN_R)) {
 			if (me_process(&menu[sel], (inp & (PBTN_RIGHT|PBTN_R)) ? 1 : 0, inp & (PBTN_L|PBTN_R)))
 				continue;

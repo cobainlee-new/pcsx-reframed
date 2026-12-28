@@ -267,3 +267,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=左摇杆用作十字键，包括斜向
 Rumble on a controller with motors, when the game asks for it=在带马达的控制器上震动，当游戏要求时
 How strong the rumble is, 0-100% of what the game asks for=震动强度，为游戏要求的 0-100%
+Overlay=叠加图
+Overlay intensity=叠加图强度
+How strongly the overlay covers the game, 0-100%=叠加图遮盖游戏的程度，0-100%
+Overlay image=叠加图图片
+Shows a picture over the game, like a frame at its sides=在游戏画面上显示一张图片，例如两侧的边框
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=按叉键打开U盘 Overlays 文件夹中的图片列表；左/右选择下一张
+Page=页
+This picture cannot be shown=无法显示此图片
+No pictures yet: copy PNG files to the Overlays folder on the stick=还没有图片：请将 PNG 文件复制到U盘的 Overlays 文件夹
+Only with the overlay on=仅在叠加图开启时可用
+Not found=未找到

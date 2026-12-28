@@ -271,3 +271,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=The left stick works as the D-Pad, diagonals included
 Rumble on a controller with motors, when the game asks for it=Rumble on a controller with motors, when the game asks for it
 How strong the rumble is, 0-100% of what the game asks for=How strong the rumble is, 0-100% of what the game asks for
+Overlay=Overlay
+Overlay intensity=Overlay intensity
+How strongly the overlay covers the game, 0-100%=How strongly the overlay covers the game, 0-100%
+Overlay image=Overlay image
+Shows a picture over the game, like a frame at its sides=Shows a picture over the game, like a frame at its sides
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one
+Page=Page
+This picture cannot be shown=This picture cannot be shown
+No pictures yet: copy PNG files to the Overlays folder on the stick=No pictures yet: copy PNG files to the Overlays folder on the stick
+Only with the overlay on=Only with the overlay on
+Not found=Not found

@@ -12,3 +12,4 @@ CLAUDE.md text eol=lf
 *.ttf binary
 *.otf binary
 *.jpg binary
+*.png binary

@@ -864,3 +864,84 @@ int ab_ui_background(unsigned short *dst, int w, int h)
 	stbi_image_free(img);
 	return 1;
 }
+
+unsigned int *ab_ui_image_argb(const char *path, int w, int h, int level)
+{
+	unsigned char *file, *img;
+	unsigned int *out;
+	long size;
+	int iw, ih, n, x, y, step_x, step_y;
+
+	if (w <= 0 || h <= 0)
+		return NULL;
+	file = read_file(path, &size);
+	if (file == NULL) {
+		SysPrintf("autobleem: cannot read %s\n", path);
+		return NULL;
+	}
+	/* the size first: a decoded image is iw * ih * 4 bytes */
+	if (!stbi_info_from_memory(file, (int)size, &iw, &ih, &n) || iw > 3840 || ih > 2160) {
+		SysPrintf("autobleem: %s: not an image, or larger than 3840x2160\n", path);
+		free(file);
+		return NULL;
+	}
+	img = stbi_load_from_memory(file, (int)size, &iw, &ih, &n, 4);
+	free(file);
+	if (img == NULL) {
+		SysPrintf("autobleem: %s: %s\n", path, stbi_failure_reason());
+		return NULL;
+	}
+	out = malloc((size_t)w * h * 4);
+	if (out == NULL) {
+		stbi_image_free(img);
+		return NULL;
+	}
+	/* bilinear between pixel centres, 16.16 fixed point; the colours are weighted by their alpha, so what a
+	 * transparent pixel's colour happens to be does not show as a fringe along the edges */
+	step_x = (iw << 16) / w;
+	step_y = (ih << 16) / h;
+	for (y = 0; y < h; y++) {
+		int sy = y * step_y + step_y / 2 - 0x8000, y0, y1, fy;
+		if (sy < 0)
+			sy = 0;
+		y0 = sy >> 16;
+		fy = (sy >> 8) & 0xff;
+		y1 = y0 + 1 < ih ? y0 + 1 : y0;
+		for (x = 0; x < w; x++) {
+			int sx = x * step_x + step_x / 2 - 0x8000, x0, x1, fx, i;
+			const unsigned char *p[4];
+			unsigned int wt[4], a = 0, r = 0, g = 0, b = 0;
+			if (sx < 0)
+				sx = 0;
+			x0 = sx >> 16;
+			fx = (sx >> 8) & 0xff;
+			x1 = x0 + 1 < iw ? x0 + 1 : x0;
+			p[0] = img + ((size_t)y0 * iw + x0) * 4;
+			p[1] = img + ((size_t)y0 * iw + x1) * 4;
+			p[2] = img + ((size_t)y1 * iw + x0) * 4;
+			p[3] = img + ((size_t)y1 * iw + x1) * 4;
+			wt[0] = (256 - fx) * (256 - fy) * p[0][3];
+			wt[1] = fx * (256 - fy) * p[1][3];
+			wt[2] = (256 - fx) * fy * p[2][3];
+			wt[3] = fx * fy * p[3][3];
+			for (i = 0; i < 4; i++) {	/* a is at most 255 << 16: the sums fit 32 bits */
+				a += wt[i];
+				r += wt[i] * p[i][0];
+				g += wt[i] * p[i][1];
+				b += wt[i] * p[i][2];
+			}
+			if (a == 0) {
+				out[(size_t)y * w + x] = 0;
+				continue;
+			}
+			r /= a;
+			g /= a;
+			b /= a;
+			a = ((a >> 16) * level + 50) / 100;
+			out[(size_t)y * w + x] = a << 24 | r << 16 | g << 8 | b;
+		}
+	}
+	stbi_image_free(img);
+	SysPrintf("autobleem: overlay %s, %dx%d at %dx%d, intensity %d\n", path, iw, ih, w, h, level);
+	return out;
+}

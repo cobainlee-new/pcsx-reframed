@@ -270,3 +270,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=Vänster spak fungerar som styrkors, diagonaler inräknade
 Rumble on a controller with motors, when the game asks for it=Vibration på en handkontroll med motorer, när spelet ber om det
 How strong the rumble is, 0-100% of what the game asks for=Hur stark vibrationen är, 0-100% av vad spelet ber om
+Overlay=Overlay
+Overlay intensity=Overlayens styrka
+How strongly the overlay covers the game, 0-100%=Hur mycket overlayen täcker spelet, 0-100%
+Overlay image=Overlay-bild
+Shows a picture over the game, like a frame at its sides=Visar en bild över spelet, till exempel en ram i sidorna
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=Kryss öppnar listan över bilderna i mappen Overlays på USB-minnet; Vänster/Höger tar nästa
+Page=Sida
+This picture cannot be shown=Den här bilden kan inte visas
+No pictures yet: copy PNG files to the Overlays folder on the stick=Inga bilder än: kopiera PNG-filer till mappen Overlays på USB-minnet
+Only with the overlay on=Bara med overlayen på
+Not found=Hittades inte

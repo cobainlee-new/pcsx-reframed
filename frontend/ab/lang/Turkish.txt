@@ -268,3 +268,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=Sol analog, çaprazlar dahil D-Pad gibi çalışır
 Rumble on a controller with motors, when the game asks for it=Motorlu bir kontrolcüde, oyun istediğinde titreşim
 How strong the rumble is, 0-100% of what the game asks for=Titreşimin gücü, oyunun istediğinin %0-100'ü
+Overlay=Overlay
+Overlay intensity=Overlay yoğunluğu
+How strongly the overlay covers the game, 0-100%=Overlay'in oyunu ne kadar örttüğü, %0-100
+Overlay image=Overlay resmi
+Shows a picture over the game, like a frame at its sides=Oyunun üzerinde bir resim gösterir, örneğin yanlarda bir çerçeve
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=Çarpı, USB bellekteki Overlays klasöründeki resimlerin listesini açar; Sol/Sağ sonrakini alır
+Page=Sayfa
+This picture cannot be shown=Bu resim gösterilemiyor
+No pictures yet: copy PNG files to the Overlays folder on the stick=Henüz resim yok: PNG dosyalarını USB bellekteki Overlays klasörüne kopyalayın
+Only with the overlay on=Yalnızca overlay açıkken
+Not found=Bulunamadı

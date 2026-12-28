@@ -45,6 +45,7 @@
 #include "ab/ab_buttons.h"
 #include "ab/ab_ui.h"
 #include "ab/ab_pads.h"
+#include "ab/ab_overlay.h"
 
 /* the keyboard: the same keys upstream's SDL 1.2 platform binds, by scancode */
 static const struct in_default_bind in_sdl2_defbinds[] = {
@@ -272,7 +273,7 @@ static void plugin_update(void)
 
 /* The HUD's slots in libpicofe's plat_autobleem (plat_ab_hud_image/draw): each image is uploaded when it
  * changes, into a texture made once, and drawn at screen pixels over the scanlines. */
-enum { HUD_SLOT_BATTERY, HUD_SLOT_MSG, HUD_SLOT_CPU, HUD_SLOT_CHANS };
+enum { HUD_SLOT_BATTERY, HUD_SLOT_MSG, HUD_SLOT_CPU, HUD_SLOT_CHANS, HUD_SLOT_OVERLAY };
 
 /* every HUD element's whole-pixel scale and margin, from the screen's height (2x at 480, 3x at 720) - the
  * HUD belongs to the screen, not to the picture, so the aspect ratio changes nothing */
@@ -490,10 +491,36 @@ static void ab_hud_notices_draw(int sw, int sh)
   plat_ab_hud_draw(HUD_SLOT_CHANS, &r);
 }
 
+#ifdef PSCLASSIC
+/* the game's overlay (ab_overlay.h) over the whole screen: made again only when its settings or the screen's
+ * size changed; one that cannot be read is not tried again until then */
+static void ab_overlay_draw(int sw, int sh)
+{
+  static char name[sizeof(ab_overlay)];
+  static int level, w, h, ready;
+  SDL_Rect r = { 0, 0, sw, sh };
+
+  if (!ab_overlay_on())
+    return;
+  if (w != sw || h != sh || level != ab_overlay_level_get() || strcmp(name, ab_overlay) != 0) {
+    unsigned int *px = ab_overlay_load(sw, sh);
+    ready = px != NULL && plat_ab_hud_image(HUD_SLOT_OVERLAY, px, sw, sh) == 0;
+    free(px);
+    strcpy(name, ab_overlay);
+    level = ab_overlay_level_get();
+    w = sw;
+    h = sh;
+  }
+  if (ready)
+    plat_ab_hud_draw(HUD_SLOT_OVERLAY, &r);
+}
+#endif
+
 /* the HUD callback: the battery icon (PSCLASSIC only, as it always was) plus the notices (every platform) */
 static void ab_hud_draw(int sw, int sh)
 {
 #ifdef PSCLASSIC
+  ab_overlay_draw(sw, sh);  /* under the notices */
   ab_hud_battery_draw(sw, sh);
 #endif
   ab_hud_notices_draw(sw, sh);

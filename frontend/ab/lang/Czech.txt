@@ -270,3 +270,14 @@ A DualShock that rumbles, its left stick only a D-Pad; takes effect when the gam
 The left stick works as the D-Pad, diagonals included=Levá páčka funguje jako D-Pad, včetně diagonál
 Rumble on a controller with motors, when the game asks for it=Vibrace na ovladači s motory, když o ně hra požádá
 How strong the rumble is, 0-100% of what the game asks for=Síla vibrací, 0-100 % toho, co hra požaduje
+Overlay=Overlay
+Overlay intensity=Intenzita overlaye
+How strongly the overlay covers the game, 0-100%=Jak silně overlay překrývá hru, 0-100 %
+Overlay image=Obrázek overlaye
+Shows a picture over the game, like a frame at its sides=Zobrazí obrázek přes hru, například rámeček po stranách
+Cross opens the list of the pictures in the Overlays folder on the stick; Left/Right takes the next one=Křížek otevře seznam obrázků ve složce Overlays na USB disku; Vlevo/Vpravo vezme další
+Page=Strana
+This picture cannot be shown=Tento obrázek nelze zobrazit
+No pictures yet: copy PNG files to the Overlays folder on the stick=Zatím žádné obrázky: zkopírujte soubory PNG do složky Overlays na USB disku
+Only with the overlay on=Jen se zapnutým overlayem
+Not found=Nenalezeno

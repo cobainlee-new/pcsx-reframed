@@ -341,6 +341,18 @@ saved by nxt mid-read on its loading screen goes on into the level in pcsx-ab (r
 from the state's VRAM - its GPU plugin leaves the state's own picture black). The Windows pcsx-ab dev build
 is no help there: it crashes a moment after loading any state, its own included.
 
+**`Config.hacks.old_emu_cpu`** (2026-12-27, `database.c`): on only when a piece of the hack's own code is in the disc's
+executable (`needs_old_emu_cpu()`: serial, offset in the file, 16 bytes) - a hack has the serial of its original, and the
+original keeps the accurate CPU (the owner's wish). The CPU as older emulators have it, for ROM hacks only ever tried on those - `add`/`addi`/`sub` wrap instead of raising the overflow exception, and no load delay
+(`NDHACK_NO_LD_DELAY` per game, `doLoad()` in the interpreter). Two entries, both `SLUS01411` (one that matches is enough). The first is "Yu-Gi-Oh! The Last Memories", which
+adds up seven words before every duel (@801d0cc8, called from 80017ab0) with an `add` right after each `lw`, and jumps to
+83fffffc if the sum is not 8e272981 - a black screen before every duel. Proven on the ARM dynarec under qemu, old build
+against new. Lightrec (the PC build) still emulates the load delay and closes there. The hack's own limit, not ours: New Game
+clears 801d0000-801d3000, where its code is, so it has to be saved, closed and opened again (it says so on screen).
+The second entry is the same team's "Forbidden Memories Remaster" (and most versions of The Last Memories): `lbu v0` at
+80024484 with the `slt` that reads v0 right behind it, a loop before the duel that never ends with the old value. A pressed
+game cannot have such code - it would hang on the console. Of 17 different images (2026-12-27) 15 match the first, 16 the second.
+
 ## What the launcher hands over (2026-09-24, AutoBleem's quiet-stick plan)
 
 AutoBleem writes to the stick only when the user's state changes, and the emulator is asked to help
@@ -394,6 +406,31 @@ not libpicofe's `IN_CFG_ANALOG_MAP_ULDR` (per device, toggled by every menu, ign
 past its edge) - fixed values, no rows (the owner's call). `plat_trigger_vibrate()` asks `ab_pad_rumble()`
 for the port's switch and scales both motors by its strength; a port that does not rumble is sent a stop.
 Run on the console 2026-12-20 (the owner, several games): as designed.
+
+**The overlay** (2026-12-26, `feature/overlay`, `frontend/ab/ab_overlay.c`): a PNG over the game, three rows of
+the Picture tab: "Overlay" on/off, "Overlay image" (the list, round at its ends) and "Overlay intensity" 0-100.
+**The images**, listed every time the menu opens, are the `.png` files of **`Overlays`** at the stick's root (the
+owner's choice), for every game, reached as `skin/../../../../Overlays` through the `skin` link `launch.sh` makes,
+so no launcher change is needed. Never under `Games`: the launcher takes any `.png` in a game's folder for a
+cover (`game_scanner.cpp`), so a game scanned with an overlay and no cover gets none from the covers db, and its
+"Flush covers" (`GameCatalogService::flushAllCovers`) deletes every picture under `Games` at any depth. The
+owner's G-Drive Downloader puts overlays in this folder as well. Turned on with none chosen yet, the first is taken.
+**The window** (2026-12-27, `ab_overlay_screen()` in `ab_menu.c`): Cross on "Overlay image" lists the folder, 12 a
+page, with the picture marked shown beside it; Up/Down one, Left/Right or L1/R1 a page, Cross takes it and turns
+the overlay on. At most `AB_OVERLAY_MAX` (2000) files.
+**`pcsx.overlay.cfg`** in the game's folder (2026-12-27): the overlay's keys alone, written by the G-Drive
+Downloader for the game an overlay was downloaded for. `menu_load_cd_image()` reads it after `pcsx.cfg` and before
+`pcsx.custom.cfg`, so what the player saves in the menu has the last word. Its own file, since a `pcsx.custom.cfg`
+made by anyone but this menu locks the game's settings in the launcher.
+1280x720 with a transparent middle; another size is stretched to the screen (on the CPU, colours weighted
+by alpha), at most 3840x2160. `plat_autobleem.c`'s `ab_overlay_draw()` uploads it into a HUD slot only when the
+file, the intensity (worked into the alpha) or the output size changes, and draws it over the scanlines and
+under the notices; never in the menu, nor in the resume picture (`shadow_fb`). Keys: `ab_ovl_on`, `ab_ovl_level`
+(hex) and `ab_overlay` (the file's name, `none` = not chosen) - no key may start with another's name,
+`menu_load_config` finds them by `strstr()`. A file that is gone shows as "Not found", its name kept until the
+row is moved.
+The two samples are drawn by `tools/make_overlays.py`; no build packs them (they go to the stick's `Overlays`). Run on a PC
+(offscreen GL) with a test disc; not yet on the console, where the cost with a CRT filter is the thing to look at.
 
 Also: `lastcdimg.txt` is not rewritten at start when it already names the disc, and stdout is
 line-buffered off Windows (`ab_args_take`).
@@ -481,6 +518,13 @@ line-buffered off Windows (`ab_args_take`).
   connected mid-game (Tekken 3, alpha1.1 and later; the crash came right after `in_debug_dump()`'s list).
   `check_and_reprobe()` returns 1 when it re-probed and both callers return at once (verified on the console,
   2026-12-20: a second DS4 switched on during Tekken 3).
+- **A pad that went off during a game stayed dead when it came back** (2026-12-27, `in_sdl2gc.c`): the re-probe ran
+  only when the number of pads *grew*, and was asked for only from the driver's own devices. One pad off and on
+  inside one check looked like no change; with the only pad gone no device was left to ask. Now `pad_lost()` looks
+  at each open pad, and with no pad a placeholder device keeps the check running. `tools/test/pad_hotplug.sh` (virtual
+  joysticks) fails on the old driver. AutoBleem's menu lost such a pad too, for a reason of its own (it throws the
+  waiting events away after a game): `frontend/ab/ab_padback.h`, the Apps' `padback.h`, has the kernel announce the
+  pad again once the launcher listens. Not yet run on the console.
 - **The console's power/temperature files do not exist elsewhere** - the watcher threads must end at once
   when `access()` fails (pcsx-ab's `fclose(NULL)` segfault on the Pi).
 - **`spu.c`'s `tanh()` without `<math.h>`** read its result from r0 on hard-float ARM.
