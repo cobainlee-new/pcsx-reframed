@@ -705,20 +705,21 @@ void ab_menu_wait_screen(void)
  * opening the drive, reading its TOC, the LibCrypt places and the boot files before the BIOS draws anything -
  * a black screen until now. main() puts this up once, before the plugins open the drive; it stays until
  * menu_prepare_emu() clears the screen for the game. The art is skin/disc_loading.jpg (16:9) or
- * disc_loading_43.jpg (4:3 outputs) - the logo and the disc, no text - and the line is drawn
+ * disc_loading_43.jpg (4:3 outputs) - the name and a disc, no text - and the line is drawn
  * here in the launcher's language, in the art's text box (1280x720: 128,578 1024x44, 30 px; 640x480:
  * 64,385 512x29, 20 px), shrunk until it fits. Without the art: the menu's art with a disc. */
 void ab_menu_disc_splash(void)
 {
 	struct ab_canvas c;
 	const char *msg;
-	int is43 = ab_layout43(), art, px, box_w, box_h, box_y;
+	int is43, art, px, box_w, box_h, box_y;
 	float s;
 
 	plat_video_menu_enter(0);
 	ab_ui_load(ab_opts.language);
 	ab_menu_prepare_bg();
 	c = ab_screen_begin();
+	is43 = c.w * 10 < c.h * 14;	/* upstream asks its layout for the tube, which this fork does not have */
 	art = ab_ui_skin_image(is43 ? "disc_loading_43.jpg" : "disc_loading.jpg", c.fb, c.w, c.h, c.pitch);
 	if (is43) {
 		s = c.h / 480.0f;

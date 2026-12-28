@@ -6,6 +6,9 @@
   To make it again: open this page in a browser at 1280x720, save a picture of it and turn that into a JPEG.
   With ?wait after the name it is skin/ab_wait.jpg, the screen shown while a game is left: the name in the middle, no
   bar; the menu's code writes "Please wait..." under it.
+  With ?disc it is skin/disc_loading.jpg, the screen shown while a disc in a drive is opened: the name, a disc, no bar; the menu's
+  code writes the line in the box 128..1152 x 578..622. ?disc43 at 640x480 is skin/disc_loading_43.jpg, for 4:3 outputs: the
+  middle of the same picture.
   What the menu's code expects of it (ab_menu.c, docs/skin.md): the hint bar at 466..1268 x 614..684, the name
   left of the bar. The grain is there because the menu has 16-bit colours, where a smooth gradient shows steps.
 -->
@@ -25,6 +28,10 @@ text { font-family: ui; }
   <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a333e"/><stop offset="1" stop-color="#1d242d"/></linearGradient>
   <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080c11" stop-opacity="0"/><stop offset=".6" stop-color="#080c11" stop-opacity=".62"/><stop offset="1" stop-color="#080c11" stop-opacity=".8"/></linearGradient>
   <filter id="glow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+  <radialGradient id="silver"><stop offset=".3" stop-color="#5b6976"/><stop offset=".7" stop-color="#7f8e9b"/><stop offset="1" stop-color="#4a5763"/></radialGradient>
+  <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="20"/></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>
+  <clipPath id="data"><circle r="158"/></clipPath>
   <filter id="grain" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/>
     <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .55 0 0 0 -.2"/>
@@ -46,23 +53,43 @@ text { font-family: ui; }
 <path d="M467 615h785l16 16v53h-785l-16-16z" fill="none" stroke="#36d9e0" stroke-width="4" opacity=".55" filter="url(#glow)"/>
 <path d="M467 615h785l16 16v53h-785l-16-16z" fill="url(#bar)" stroke="#36d9e0" stroke-width="2"/>
 </g>
+<!-- the disc -->
+<g id="disc" transform="translate(640 340)">
+  <circle r="172" fill="#36d9e0" opacity=".28" filter="url(#halo)"/>
+  <circle r="160" fill="url(#silver)" stroke="#e9f6f8" stroke-width="2.5"/>
+  <g clip-path="url(#data)">
+    <path d="M0 0L-52 -190L58 -190ZM0 0L-58 190L52 190Z" fill="#eafcff" opacity=".6" filter="url(#soft)"/>
+    <path d="M0 0L58 -190L170 -150ZM0 0L-58 190L-170 150Z" fill="#36d9e0" opacity=".55" filter="url(#soft)"/>
+    <path d="M0 0L-52 -190L-170 -140ZM0 0L52 190L170 140Z" fill="#ff46aa" opacity=".42" filter="url(#soft)"/>
+  </g>
+  <g fill="none" stroke="#0b1016" stroke-opacity=".16"><circle r="142"/><circle r="122"/><circle r="102"/><circle r="82"/></g>
+  <circle r="52" fill="#131c26" stroke="#e9f6f8" stroke-opacity=".7" stroke-width="2"/>
+  <circle r="38" fill="none" stroke="#36d9e0" stroke-opacity=".8" stroke-width="2"/>
+  <circle r="20" fill="#0b1016" stroke="#e9f6f8" stroke-width="2"/>
+</g>
 </svg>
 <script>
 // a television's 16:9 frame around the game's 4:3 one, again and again, each a little turned
-const wait = location.search === "?wait";
-const g = document.getElementById("frames"), cx = wait ? 640 : 860, cy = wait ? 332 : 290;
+const wait = location.search === "?wait", disc43 = location.search === "?disc43", disc = disc43 || location.search === "?disc";
+const g = document.getElementById("frames"), cx = wait || disc ? 640 : 860, cy = wait ? 332 : disc ? 340 : 290;
 let s = "";
-for (let i = wait ? 6 : 0; i < 14; i++) {
+for (let i = wait ? 6 : disc ? 8 : 0; i < 14; i++) {
   const h = 70 * Math.pow(1.24, i), w = i % 2 ? h * 16 / 9 : h * 4 / 3, r = h * .07, a = (.20 - i * .009).toFixed(3);
   s += `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${r}" transform="rotate(${-9 + i * .9} ${cx} ${cy})"
     stroke="${i % 2 ? "#4fb7c0" : "#c2508f"}" stroke-opacity="${a}" stroke-width="${(1.5 + i * .35).toFixed(2)}" fill="#8fd8de" fill-opacity=".010"/>`;
 }
 g.innerHTML = s;
-if (wait) {
+if (!disc) document.getElementById("disc").remove();
+if (disc) document.getElementById("name").setAttribute("transform", "translate(640 88) scale(.92) translate(-235 -650)");
+if (disc43) document.querySelector("svg").setAttribute("viewBox", "160 0 960 720");
+if (disc43) document.querySelector("svg").setAttribute("width", 640), document.querySelector("svg").setAttribute("height", 480);
+if (wait || disc) {
   document.getElementById("hints").remove();
   document.getElementById("light").setAttribute("cx", 760);
   document.getElementById("light").setAttribute("cy", 180);
-  document.getElementById("name").setAttribute("transform", "translate(640 332) scale(1.35) translate(-235 -650)");
 }
+if (wait)
+  document.getElementById("name").setAttribute("transform", "translate(640 332) scale(1.35) translate(-235 -650)");
+
 document.fonts.ready.then(() => { const w = document.getElementById("word"); w.setAttribute("x", 235 - w.getComputedTextLength() / 2); });
 </script></body></html>
