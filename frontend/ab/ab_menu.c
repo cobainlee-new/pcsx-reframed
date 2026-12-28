@@ -450,6 +450,7 @@ static const char *ab_filter_name(int id, int *offs)
 #define AB_RULE_END       24	/* a heading's rule ends this far from the panel's right */
 /* the art's hint bar (466..1268 x 614..684) carries only the hints: from x 490, on the bar's middle line;
  * the build's two lines sit right-aligned just above it, under the right-hand column */
+#define AB_WAIT_Y         424	/* the way out's "Please wait...", under the name in skin/ab_wait.jpg */
 #define AB_HINT_X         490
 #define AB_HINT_CY        649
 #define AB_HINT_R         14	/* the pad glyph's radius (the launcher's 30 px glyphs) */
@@ -638,7 +639,7 @@ static void ab_draw_disc_picker(int n, int cur, int sel)
 	menu_draw_end();
 }
 
-/* the message box; with ok == NULL no hint (the way out's "Please wait...", which takes no key) */
+/* the message box; with ok == NULL no hint (the way out's "Please wait..." without its art) */
 static void ab_draw_box(const char *msg, const char *ok)
 {
 	struct ab_canvas c;
@@ -664,15 +665,39 @@ static void ab_draw_message(const char *msg)
 }
 
 /* The way out's "Please wait..." (ab_session_exit(), before the resume point and its files are written,
- * which on a console's CPU and stick takes a moment): the message box over the menu's art, no hint. Safe
+ * which on a console's CPU and stick takes a moment): under the name on an art of its own (skin/ab_wait.jpg), as
+ * the menu's has the hint bar, empty here; without that file the message box over the menu's art, no hint. Safe
  * for the resume picture: it is the emulated frame (plat_prepare_screenshot()'s shadow_fb), not the screen,
- * and menu_leave_emu() only copies it - so the box can go up as soon as the run has ended */
+ * and menu_leave_emu() only copies it - so the words can go up as soon as the run has ended */
 void ab_menu_wait_screen(void)
 {
+	unsigned short *art;
+	int w, h;
+
 	menu_leave_emu();
-	ab_menu_prepare_bg();
 	ab_ui_load(ab_opts.language);
-	ab_draw_box(ab_ui_tr("Please wait..."), NULL);
+	w = g_menuscreen_w;
+	h = g_menuscreen_h;
+	art = calloc((size_t)w * h, 2);
+	if (art != NULL && ab_ui_wait_background(art, w, h)) {
+		struct ab_canvas c;
+		float s;
+
+		free(ab_bg);
+		ab_bg = art;
+		ab_bg_w = w;
+		ab_bg_h = h;
+		c = ab_screen_begin();
+		s = c.h / 720.0f;
+		ab_text_shadow(&c, c.w / 2, (int)(AB_WAIT_Y * s), AB_UI_CENTER, ab_ui_tr("Please wait..."),
+			       (int)(26 * s), ab_col_name);
+		menu_draw_end();
+		ab_bg_w = ab_bg_h = 0;	/* not the menu's art: that is made again should the menu open after this */
+	} else {
+		free(art);
+		ab_menu_prepare_bg();
+		ab_draw_box(ab_ui_tr("Please wait..."), NULL);
+	}
 	ab_debug_screen("wait");
 }
 

@@ -38,7 +38,7 @@ struct ab_skin {
 	int panel_alpha, row_alpha;
 	int text_scale;		/* percent: the menu's text sizes for this font (the design's are Selawik's) */
 	int hud_scale;		/* percent: the in-game HUD's text size for this font */
-	char background[64], font[64];
+	char background[64], wait_background[64], font[64];
 };
 const struct ab_skin *ab_ui_skin(void);
 
@@ -97,6 +97,9 @@ void ab_ui_cut_panel(struct ab_canvas *c, int x, int y, int w, int h, int cut, i
 /* skin/ab_background.jpg (AutoBleem 2's launcher art, 1280x720) scaled to cover w x h pixels of `dst`
  * (pitch w; bilinear, centred, the overhang cropped); 0 and `dst` untouched when there is no image */
 int ab_ui_background(unsigned short *dst, int w, int h);
+/* the same for skin/ab_wait.jpg, the art of the screen shown while a game is left: the name in the middle, no
+ * hint bar */
+int ab_ui_wait_background(unsigned short *dst, int w, int h);
 
 /* a PNG or JPEG stretched to w x h as ARGB8888, its alpha at `level` percent; malloc()ed, NULL (and a line in
  * the log) when it cannot be read (the overlay, ab_overlay.h) */

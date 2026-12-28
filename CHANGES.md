@@ -14,5 +14,6 @@ changes since then, by Cobain Lee. Each changed file says so in its first lines.
 | 2026-12-27 | ROM hacks made on old emulators get a CPU like theirs: Yu-Gi-Oh! The Last Memories, Forbidden Memories Remaster. The original games keep the accurate one | `libpcsxcore/database.*`, `misc.c`, `psxcommon.h`, `psxinterpreter.c`, `new_dynarec/` |
 | 2026-12-27 | A controller switched off and on during a game works again, in the game and in AutoBleem's menu after it | `frontend/libpicofe/in_sdl2gc.c`, `frontend/main.c`, `frontend/ab/ab_padback.h`, `tools/test/` (new) |
 | 2026-12-28 | The name, the art behind the menu, About | `frontend/ab/ab_fork.h`, `frontend/ab/art/` (new), `ab_menu.c`, `skin/`, `frontend/main.c`, `CMakeLists.txt`, `tools/make_packages.sh` |
+| 2026-12-28 | The screen shown while a game is left has an art of its own, without the empty hint bar | `frontend/ab/ab_menu.c`, `ab_ui.*`, `art/`, `skin/`, `docs/skin.md` |
 | 2026-12-28 | libpicofe is part of this repository. It was a submodule: autobleem/libpicofe at `04510ed` | `frontend/libpicofe/` |
 | 2026-12-28 | AutoBleem's build workflow and the libretro one are not kept | `.github/` |

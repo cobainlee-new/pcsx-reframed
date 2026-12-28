@@ -78,6 +78,7 @@ static struct ab_skin skin = {
 	.text_scale  = 110,
 	.hud_scale   = 110,
 	.background  = "ab_background.jpg",
+	.wait_background = "ab_wait.jpg",
 	.font        = "ui.ttf",
 };
 static int skin_read;
@@ -181,6 +182,8 @@ static void skin_line(char *line, const char *path, int n)
 			*(int *)((char *)&skin + skin_ints[i].off) = (int)v;
 	} else if (strcmp(key, "background") == 0)
 		ok = parse_file(val, skin.background, sizeof(skin.background));
+	else if (strcmp(key, "wait_background") == 0)
+		ok = parse_file(val, skin.wait_background, sizeof(skin.wait_background));
 	else if (strcmp(key, "font") == 0)
 		ok = parse_file(val, skin.font, sizeof(skin.font));
 	else {
@@ -803,9 +806,9 @@ static unsigned char *read_file(const char *path, long *size)
 	return data;
 }
 
-int ab_ui_background(unsigned short *dst, int w, int h)
+/* `name` in skin/, or `def` when it is not there, scaled to cover `dst` */
+static int draw_art(const char *name, const char *def, unsigned short *dst, int w, int h)
 {
-	static int missing;
 	char path[MAXPATHLEN], end[96];
 	unsigned char *file, *img;
 	long size;
@@ -813,26 +816,25 @@ int ab_ui_background(unsigned short *dst, int w, int h)
 	/* 16.16 fixed point: the source step per output pixel and the start of the crop */
 	int step, sx0, sy0;
 
-	if (missing || w <= 0 || h <= 0)
+	if (w <= 0 || h <= 0)
 		return 0;
-	snprintf(end, sizeof(end), "skin/%s", ab_ui_skin()->background);
+	snprintf(end, sizeof(end), "skin/%s", name);
 	data_path(path, sizeof(path), end);
 	file = read_file(path, &size);
-	if (file == NULL && strcmp(ab_ui_skin()->background, "ab_background.jpg") != 0) {
-		SysPrintf("autobleem: no %s, trying skin/ab_background.jpg\n", path);
-		data_path(path, sizeof(path), "skin/ab_background.jpg");
+	if (file == NULL && strcmp(name, def) != 0) {
+		SysPrintf("autobleem: no %s, trying skin/%s\n", path, def);
+		snprintf(end, sizeof(end), "skin/%s", def);
+		data_path(path, sizeof(path), end);
 		file = read_file(path, &size);
 	}
 	if (file == NULL) {
-		SysPrintf("autobleem: no %s, the menu has a plain background\n", path);
-		missing = 1;
+		SysPrintf("autobleem: no %s, going on without it\n", path);
 		return 0;
 	}
 	img = stbi_load_from_memory(file, (int)size, &iw, &ih, &n, 3);
 	free(file);
 	if (img == NULL) {
 		SysPrintf("autobleem: %s: %s\n", path, stbi_failure_reason());
-		missing = 1;
 		return 0;
 	}
 	/* cover: the axis that needs more scaling sets the factor, the other overhangs and is cropped */
@@ -864,6 +866,21 @@ int ab_ui_background(unsigned short *dst, int w, int h)
 	}
 	stbi_image_free(img);
 	return 1;
+}
+
+int ab_ui_background(unsigned short *dst, int w, int h)
+{
+	static int missing;
+
+	if (missing)
+		return 0;
+	missing = !draw_art(ab_ui_skin()->background, "ab_background.jpg", dst, w, h);
+	return !missing;
+}
+
+int ab_ui_wait_background(unsigned short *dst, int w, int h)
+{
+	return draw_art(ab_ui_skin()->wait_background, "ab_wait.jpg", dst, w, h);
 }
 
 unsigned int *ab_ui_image_argb(const char *path, int w, int h, int level)
