@@ -3,6 +3,14 @@
 A PS1 emulator for [AutoBleem 2](https://github.com/autobleem2) on the PlayStation Classic: a fork of the AutoBleem team's
 [pcsx-abnxt](https://github.com/autobleem2/pcsx-abnxt), which is built on [PCSX-ReARMed](https://github.com/notaz/pcsx_rearmed).
 
+![An overlay around a game](docs/pictures/overlay.png)
+
+| | | |
+|---|---|---|
+| ![The list of overlays](docs/pictures/overlays.png) | ![The Controllers tab](docs/pictures/controllers.png) | ![Loading a real disc](docs/pictures/disc.png) |
+
+*The game and the overlays in the pictures are made up.*
+
 ## What it adds
 
 - **Overlays**: a PNG over the game, like a frame at its sides. Chosen for each game from a list with a preview, with its
