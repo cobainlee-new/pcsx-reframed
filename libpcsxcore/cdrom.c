@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20: a cancelled seek ends (CHANGES.md) */
 /***************************************************************************
  *   Copyright (C) 2007 Ryan Schultz, PCSX-df Team, PCSX team              *
  *                                                                         *

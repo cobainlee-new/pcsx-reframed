@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 27: no crash when a pad connects mid-game; a pad that comes back works (CHANGES.md) */
 /*
  * SDL2 GameController input driver for libpicofe - see in_sdl2gc.h.
  *

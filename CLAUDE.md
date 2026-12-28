@@ -1,3 +1,13 @@
+# pcsx-reframed - CLAUDE.md
+
+**This repository is pcsx-reframed, Cobain Lee's fork of pcsx-abnxt from `v2.0.0-alpha1.1` (2026-12-28).** What the fork changed is in
+`CHANGES.md`; its name and version are in `frontend/ab/ab_fork.h`. The rest of this file is pcsx-abnxt's own, kept because it explains
+the code; there "the owner" is screemer, and in the notes of 2026-12-19 and later on the Controllers tab, the overlay,
+`old_emu_cpu` and the pads it is Cobain Lee. Different from what it says below: libpicofe is in this repository, not a submodule; the
+menu's art is `frontend/ab/art/background.html`, not AutoBleem's; there is no build workflow. Kept on purpose: the program's file is
+`pcsx-ab` and its folder on the stick `Autobleem/bin/emunxt`, where AutoBleem's launch scripts look for it. A file that is
+changed gets a dated line at its top and a row in `CHANGES.md` (GPL 2, section 2a).
+
 # pcsx-abnxt - CLAUDE.md
 
 AutoBleem's next PS1 emulator: **upstream PCSX-ReARMed (notaz) with what Sony and AutoBleem added to pcsx-ab

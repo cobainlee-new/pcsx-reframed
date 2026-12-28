@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-27, 28: the pads after the game, the name in the log (CHANGES.md) */
 /*
  * (C) notaz, 2010-2012
  *

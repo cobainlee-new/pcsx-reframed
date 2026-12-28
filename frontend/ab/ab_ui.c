@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-26: reading a picture with its transparency (CHANGES.md) */
 /*
  * The emulator's own screens in the launcher's language - see ab_ui.h.
  *

@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-27: an older emulator's CPU for some ROM hacks, in the interpreter (CHANGES.md) */
 /***************************************************************************
  *   Copyright (C) 2007 Ryan Schultz, PCSX-df Team, PCSX team              *
  *   Copyright (C) 2023 notaz                                              *

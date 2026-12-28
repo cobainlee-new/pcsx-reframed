@@ -2,8 +2,8 @@
 
 The AutoBleem menu (`frontend/ab/ab_menu.c`: the menu, the disc picker, the message box, About) takes its
 look from `skin/skin.cfg` next to the emulator, so the look is data and can follow the launcher's theme.
-`frontend/ab/skin/skin.cfg` is the shipped file (ab2.0.0's look, autobleem-design
-`themes/ab2.0.0/design/emu/README.md`); every packaging script copies `skin/` as a whole.
+`frontend/ab/skin/skin.cfg` is the shipped file (its colours are those of AutoBleem's ab2.0.0; the art is ours,
+`frontend/ab/art/background.html`); every packaging script copies `skin/` as a whole.
 
 **When it is read**: once, the first time the menu, the picker or the HUD's font asks for it
 (`ab_ui_skin()` in `frontend/ab/ab_ui.c`) - never per frame. Changing the file takes a new run.
@@ -29,7 +29,7 @@ value (the same as the shipped file) and says so in the log (`autobleem: skin/sk
 | `hint_rim` | colour | `59595d` | ... its rim |
 | `hint_cross` | colour | `6d7df6` | ... the Cross |
 | `hint_circle` | colour | `e44e74` | ... the Circle |
-| `background` | file name | `ab_background.jpg` | the art behind the menu, a JPEG or PNG in `skin/`, scaled to cover the screen (a 1280x720 design: the logo bottom left, the hint bar at 466..1268 x 614..684) |
+| `background` | file name | `ab_background.jpg` | the art behind the menu, a JPEG or PNG in `skin/`, scaled to cover the screen (a 1280x720 design: the name bottom left, the hint bar at 466..1268 x 614..684) |
 | `font` | file name | `ui.ttf` | the TrueType font in `skin/` for the menu and the HUD - a static instance (stb_truetype ignores a variable font's axes); a language file's `\|@font\|` still wins |
 | `text_scale` | 50..200 | `110` | percent: the menu's text sizes for this font. The layout's sizes are a text box of Selawik's proportions (ascent - descent = 1.20 em); Red Hat Text's box is 1.32 em, so 110 draws its glyphs as large as Selawik's were. Not the HUD's. |
 | `hud_scale` | 50..200 | `110` | percent: the in-game HUD's text lines (messages, FPS, CPU) for this font, the same reason. Applied only when a line's text changes and it is rendered again; capped so the line's strip fits its 64 px slot. |

@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26: the rumble's switch and strength, drawing the overlay (CHANGES.md) */
 /*
  * The AutoBleem platform of pcsx-abnxt: one window with a GL context on every target (Wayland on the
  * PlayStation Classic, KMSDRM on a Raspberry Pi, the desktop on a PC), the emulator's frame and the menu

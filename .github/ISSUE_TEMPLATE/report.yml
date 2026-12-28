@@ -1,12 +1,12 @@
 name: Bug report
-description: Report a PCSX-ReARMed issue
+description: Report a pcsx-reframed issue
 body:
   - type: input
     id: pcsx_version
     attributes:
-      label: PCSX-ReARMed Version
+      label: pcsx-reframed version
       description: Version number of the emulator as shown in the menus and printed in logs.
-      placeholder: r26 ef0559d4
+      placeholder: "1.0"
     validations:
       required: true
   - type: input

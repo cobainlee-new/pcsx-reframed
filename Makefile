@@ -1,3 +1,4 @@
+# Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26: ab_pads.c, ab_overlay.c (CHANGES.md)
 # Makefile for PCSX ReARMed
 
 # default stuff goes here, so that config can override

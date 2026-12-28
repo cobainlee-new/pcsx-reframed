@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Changed for pcsx-reframed by Cobain Lee, 2026-12-28: the name, the version, the licence in the package (CHANGES.md)
 # The emulator as one package per platform, from the build directories' dist/ folders, for a release:
 #
 #   dist/packages/pcsx-reframed-<version>-psc.tar.gz         build_psc/dist    Autobleem/bin/emunxt/ on the stick

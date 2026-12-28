@@ -1,34 +1,60 @@
-# pcsx-abnxt - AutoBleem's Next PS1 Emulator
+# pcsx-reframed
 
-**pcsx-abnxt** is the next PS1 emulator for AutoBleem, based on upstream [notaz/pcsx_rearmed](https://github.com/notaz/pcsx_rearmed) with AutoBleem's features re-implemented on top. It is shipped with AutoBleem and runs on the PlayStation Classic, Raspberry Pi, and as a development build for Windows.
+A PS1 emulator for [AutoBleem 2](https://github.com/autobleem2) on the PlayStation Classic: a fork of the AutoBleem team's
+[pcsx-abnxt](https://github.com/autobleem2/pcsx-abnxt), which is built on [PCSX-ReARMed](https://github.com/notaz/pcsx_rearmed).
 
-## Building
+## What it adds
+
+- **Overlays**: a PNG over the game, like a frame at its sides. Chosen for each game from a list with a preview, with its
+  intensity. [G-Drive Downloader](https://github.com/cobainlee-new/g-drive-downloader) can bring them from your Google Drive
+- **Controllers tab**: the left stick as D-Pad, vibration with its strength, and a Custom controller that has both
+- **Resident Evil 3** no longer stays black when an item is picked up
+- **Yu-Gi-Oh! The Last Memories** and **Forbidden Memories Remaster** (ROM hacks) get past the black screen before a duel
+- **A second controller** that connects during a game no longer crashes the emulator, and one that is switched off and on
+  works again
+
+[CHANGES.md](CHANGES.md) has the details. Everything else is as in pcsx-abnxt, your saves and settings too.
+
+## Install
+
+You need AutoBleem 2 (made with alpha 1.1).
+
+1. On the USB stick, make a copy of the folder `Autobleem/bin/emunxt`. It is your way back.
+2. Unpack the release into `Autobleem/bin/emunxt` and replace the files.
+3. In AutoBleem's Options, "PS1 emulator" has to be `pcsx-abnxt`. AutoBleem knows this folder by that name.
+
+For overlays, put PNG files (1280x720, transparent in the middle) in a folder `Overlays` at the root of the stick. Then press
+Home in a game: Picture, Overlay image.
+
+There are no games and no BIOS in it.
+
+## Build
+
+With Docker, in the image AutoBleem is built in:
 
 ```bash
-ci/build.sh psc|rpi|rpi64|pcusb|all   # in AutoBleem's autobleem-build Docker image
-./make_psc.sh                          # the console, on the build server over ssh
-./make_rpi.sh / ./make_rpi64.sh        # Raspberry Pi 32-bit / 64-bit
-./make_win.sh                          # a Windows development build (MSYS2)
+git clone --recursive https://github.com/cobainlee-new/pcsx-reframed.git
+cd pcsx-reframed
+docker run --rm -v "$PWD:/src" -w /src -e AB_NO_SCCACHE=1 ghcr.io/autobleem2/autobleem-build:latest ci/build.sh psc
 ```
 
-Each leaves `pcsx-ab` + `plugins/*.so` in `build_<target>/dist/`, laid out as AutoBleem's `Autobleem/bin/emu/` wants them. The header of each script has the details.
+The emulator is then in `build_psc/dist`. `ci/build.sh` also builds for the Raspberry Pi and for PCs, as in pcsx-abnxt;
+pcsx-reframed is only made for the PlayStation Classic and only tried there.
 
----
+## Credits
 
-## Upstream PCSX-ReARMed
+- [PCSX-ReARMed](https://github.com/notaz/pcsx_rearmed) by notaz, with Ari64's recompiler and Exophase's NEON GPU, and the
+  PCSX, PCSX-df and PCSX-Reloaded teams before it: [AUTHORS](AUTHORS)
+- [pcsx-abnxt](https://github.com/autobleem2/pcsx-abnxt) and its menu by screemer and the AutoBleem team
+- The Resident Evil 3 fix comes from Calyps0man's [pcsx_rearmed_for_ps3](https://github.com/Calyps0man/pcsx_rearmed_for_ps3)
 
-PCSX ReARMed is yet another PCSX fork based on the PCSX-Reloaded project, which itself contains code from PCSX, PCSX-df and PCSX-Revolution. This version was originally ARM architecture oriented (hence the name) with its MIPS->ARM dynamic recompilation and assembly optimizations, but more recently it targets other architectures too. The original upstream repo is at [notaz/pcsx_rearmed](https://github.com/notaz/pcsx_rearmed).
+Contributors to pcsx-reframed:
 
-### Upstream Features
+- [Cobain Lee](https://github.com/cobainlee-new)
+- [Claude](https://github.com/claude), the AI by Anthropic
 
-* ARM/ARM64 dynamic recompiler by Ari64
-* [lightrec](https://github.com/pcercuei/lightrec/) dynamic recompiler for other architectures
-* NEON GPU by Exophase for ARM NEON and x86 SSE2+
-* PCSX4ALL GPU by Una-i/senquack for other architectures
-* Heavily modified P.E.Op.S. SPU
-* BIOS HLE emulation (most games run without proprietary BIOS)
-* libretro support
+## License
 
-### License
+GNU General Public License, version 2: [COPYING](COPYING). The parts under other licences say so in their files.
 
-See `COPYING` file (GNU General Public License version 2).
+Not made or endorsed by Sony, notaz or the AutoBleem team. Please report problems with it here, not to them.

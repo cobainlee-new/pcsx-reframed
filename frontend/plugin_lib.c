@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20: the left stick as D-Pad (CHANGES.md) */
 /*
  * (C) notaz, 2010-2011
  *

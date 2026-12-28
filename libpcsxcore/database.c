@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-27: ROM hacks that need an older emulator's CPU are found by their code (CHANGES.md) */
 #include "misc.h"
 #include "sio.h"
 #include "ppf.h"

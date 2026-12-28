@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-27: an older emulator's CPU for some ROM hacks, in the ARM recompiler (CHANGES.md) */
 /*
  * (C) Gražvydas "notaz" Ignotas, 2010-2011
  *

@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26, 27: the config keys of the pads and the overlay, the Custom pad type (CHANGES.md) */
 /*
  * (C) Gražvydas "notaz" Ignotas, 2010-2015
  *
