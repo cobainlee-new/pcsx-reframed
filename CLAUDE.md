@@ -375,7 +375,9 @@ includes libretro-common's `cdrom.c`; that folder is a submodule, so what is cha
 drive is "getting ready" (02/04). No new try with no disc or a refused request. The log has "CD read: lba N came/failed".
 The discs were tried with a simulated drive (an `LD_PRELOAD` that answers SG_IO), on the PC build and on the console's under qemu: play,
 swap, scratches, dead sectors, no disc, slow start, LibCrypt in raw and shifted Q, 2x streaming, CD audio. The rear port
-of the console hangs with a drive on kernels before psc-kernel `5346766bd`: that is the kernel's, not this program's.
+of the console hangs with a drive on kernels before psc-kernel `5346766bd`: that is the kernel's, not this program's. `kernel/` has
+the module that repairs it for the kernel of 2026-10-11, and `sg`. On the console (2026-12-28, rear port, ASUS SDRW-08D2S-U): 12138
+sectors read, none failed, 4.5x with a game's reads; Symphony of the Night played from the disc and copied without a bad sector.
 
 ## What the launcher hands over (2026-09-24, AutoBleem's quiet-stick plan)
 

@@ -1,0 +1,6 @@
+# built out of tree against psc-kernel aa7fc1057 with the console's config (build.sh); the include paths are the
+# ones the kernel gives its own drivers/misc/mediatek/usb20
+MT := $(srctree)/drivers/misc/mediatek
+obj-m := ab_cd_pio.o
+ccflags-y += -I$(MT)/hibcore -I$(MT)/include -I$(MT)/include/mt-plat/mt8167/include -I$(MT)/include/mt-plat
+ccflags-y += -I$(srctree)/drivers/mmc/host/mediatek/mt8167 -I$(MT)/usb20
