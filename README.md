@@ -20,7 +20,8 @@ A PS1 emulator for [AutoBleem 2](https://github.com/autobleem2) on the PlayStati
 You need AutoBleem 2 (made with alpha 1.1).
 
 1. On the USB stick, make a copy of the folder `Autobleem/bin/emunxt`. It is your way back.
-2. Unpack the release into `Autobleem/bin/emunxt` and replace the files.
+2. Unpack `pcsx-reframed-1.0.zip` from the [releases](https://github.com/cobainlee-new/pcsx-reframed/releases) and copy its
+   folder `emunxt` into `Autobleem/bin` on the stick. Replace the files when asked.
 3. In AutoBleem's Options, "PS1 emulator" has to be `pcsx-abnxt`. AutoBleem knows this folder by that name.
 
 For overlays, put PNG files (1280x720, transparent in the middle) in a folder `Overlays` at the root of the stick. Then press
