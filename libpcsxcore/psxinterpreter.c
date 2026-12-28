@@ -45,10 +45,16 @@ static void (INT_ATTR *psxBSC[64])(psxRegisters *regs_, u32 code);
 static void (INT_ATTR *psxSPC[64])(psxRegisters *regs_, u32 code);
 
 // load delay
+static void dloadRt(psxRegisters *regs, u32 r, u32 val);
+
 static void doLoad(psxRegisters *regs, u32 r, u32 val)
 {
 #ifdef HANDLE_LOAD_DELAY
 	int sel = regs->dloadSel ^ 1;
+	if (unlikely(Config.hacks.old_emu_cpu)) {
+		dloadRt(regs, r, val);
+		return;
+	}
 	assert(regs->dloadReg[sel] == 0);
 	regs->dloadReg[sel] = r;
 	regs->dloadVal[sel] = r ? val : 0;
@@ -457,7 +463,7 @@ static void doBranchRegE(psxRegisters *regs, u32 tar) {
 
 static void addExc(psxRegisters *regs, u32 rt, s32 a1, s32 a2) {
 	s32 val;
-	if (add_overflow(a1, a2, val)) {
+	if (add_overflow(a1, a2, val) && !Config.hacks.old_emu_cpu) {
 		//printf("ov %08x + %08x = %08x\n", a1, a2, val);
 		intExceptionInsn(regs, R3000E_Ov << 2);
 		return;
@@ -467,7 +473,7 @@ static void addExc(psxRegisters *regs, u32 rt, s32 a1, s32 a2) {
 
 static void subExc(psxRegisters *regs, u32 rt, s32 a1, s32 a2) {
 	s32 val;
-	if (sub_overflow(a1, a2, val)) {
+	if (sub_overflow(a1, a2, val) && !Config.hacks.old_emu_cpu) {
 		intExceptionInsn(regs, R3000E_Ov << 2);
 		return;
 	}

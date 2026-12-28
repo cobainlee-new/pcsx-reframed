@@ -121,6 +121,30 @@ static const char * const needs_interlace_db[] =
 	/* Pro Pinball series games have a different hack... */
 };
 
+/* the CPU as older emulators have it, for ROM hacks that were only ever tried on those: add/addi/sub wrap around
+ * instead of raising the overflow exception, and a loaded value is there for the very next instruction
+ * (no load delay). The real console does neither. A hack has the serial of the game it was made from, so it is
+ * known by a piece of its own code in the executable and the original keeps the accurate CPU */
+static const struct
+{
+	const char *id;
+	u32 exe_offset; /* in the file, with its 2048 byte header; the code must not cross a sector */
+	u8 code[16];
+}
+old_emu_cpu_db[] =
+{
+	/* Yu-Gi-Oh! The Last Memories (hack of Forbidden Memories): before every duel it adds up seven words, each with
+	 * an add right after its lw, and hangs on purpose if the wrapped sum is not the one it knows (@801d0cfc) */
+	{ "SLUS01411", 0x801d0cfc - 0x80010000 + 0x800,
+		/* add s6,s6,s7; lw s7,8(v0); add s6,s6,s7; lw s7,12(v0) */
+		{ 0x20, 0xb0, 0xd7, 0x02, 0x08, 0x00, 0x57, 0x8c, 0x20, 0xb0, 0xd7, 0x02, 0x0c, 0x00, 0x57, 0x8c } },
+	/* the same team's Forbidden Memories Remaster, and most versions of The Last Memories: a loop before the duel
+	 * compares a byte right after loading it and never ends with the old value (@80024484) */
+	{ "SLUS01411", 0x80024484 - 0x80010000 + 0x800,
+		/* lbu v0,0(v1); slt v0,v0,a0; bne v0,zero,+5; addiu v0,s1,1 */
+		{ 0x00, 0x00, 0x62, 0x90, 0x2a, 0x10, 0x44, 0x00, 0x05, 0x00, 0x40, 0x14, 0x01, 0x00, 0x22, 0x26 } },
+};
+
 #define HACK_ENTRY(var, list) \
 	{ #var, &Config.hacks.var, list, ARRAY_SIZE(list) }
 
@@ -227,8 +251,32 @@ static const char * const lightrec_hack_db[] =
 	"SLUS00152",
 };
 
-/* Function for automatic patching according to GameID. */
-void Apply_Hacks_Cdrom(void)
+static boolean needs_old_emu_cpu(const u8 *exe_msf)
+{
+	const u8 *buf;
+	u8 msf[3];
+	size_t i;
+	u32 lba;
+
+	for (i = 0; i < ARRAY_SIZE(old_emu_cpu_db); i++)
+	{
+		if (strncmp(CdromId, old_emu_cpu_db[i].id, 9))
+			continue;
+		lba = (exe_msf[0] * 60 + exe_msf[1]) * 75 + exe_msf[2] + old_emu_cpu_db[i].exe_offset / 2048;
+		msf[0] = lba / 75 / 60;
+		msf[1] = lba / 75 % 60;
+		msf[2] = lba % 75;
+		if (cdra_readTrack(msf) || (buf = cdra_getBuffer()) == NULL)
+			continue;
+		if (!memcmp(buf + 12 + old_emu_cpu_db[i].exe_offset % 2048, old_emu_cpu_db[i].code,
+				sizeof(old_emu_cpu_db[i].code)))
+			return 1;
+	}
+	return 0;
+}
+
+/* Function for automatic patching according to GameID. exe_msf is where the main executable starts (not BCD) */
+void Apply_Hacks_Cdrom(const unsigned char *exe_msf)
 {
 	size_t i, j;
 
@@ -245,6 +293,10 @@ void Apply_Hacks_Cdrom(void)
 			break;
 		}
 	}
+
+	Config.hacks.old_emu_cpu = needs_old_emu_cpu(exe_msf);
+	if (Config.hacks.old_emu_cpu)
+		SysPrintf("using hack: old_emu_cpu\n");
 
 	if (Config.hacks.dualshock_init_analog) {
 		// assume the default is off, see LoadPAD1plugin()
@@ -269,6 +321,8 @@ void Apply_Hacks_Cdrom(void)
 	ndrc_g.hacks_pergame = 0;
 	if (Config.hacks.f1 || Config.hacks.drc_no_thread)
 		ndrc_g.hacks_pergame |= NDHACK_THREAD_FORCE; // force without *_ON -> off
+	if (Config.hacks.old_emu_cpu)
+		ndrc_g.hacks_pergame |= NDHACK_NO_LD_DELAY;
 	Config.cycle_multiplier_override = 0;
 
 	for (i = 0; i < ARRAY_SIZE(cycle_multiplier_overrides); i++)

@@ -150,6 +150,7 @@ typedef struct {
 		boolean alt_flip;
 		boolean drc_no_thread;
 		boolean needs_interlace;
+		boolean old_emu_cpu;
 	} hacks;
 } PcsxConfig;
 

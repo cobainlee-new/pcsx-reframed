@@ -541,7 +541,7 @@ int CheckCdrom() {
 	SysPrintf(_("CD-ROM ID: %.9s\n"), CdromId);
 	SysPrintf(_("CD-ROM EXE Name: %.255s\n"), exename);
 	
-	Apply_Hacks_Cdrom();
+	Apply_Hacks_Cdrom(time);
 
 	BuildPPFCache(NULL);
 

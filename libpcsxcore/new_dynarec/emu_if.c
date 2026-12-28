@@ -544,7 +544,7 @@ static void ari64_thread_init(void)
 	int enable;
 
 	if ((ndrc_g.hacks_pergame & NDHACK_THREAD_FORCE) ||
-	    (ndrc_g.hacks & NDHACK_NO_LD_DELAY))
+	    ((ndrc_g.hacks | ndrc_g.hacks_pergame) & NDHACK_NO_LD_DELAY))
 		enable = 0;
 	else if (ndrc_g.hacks & NDHACK_THREAD_FORCE)
 		enable = ndrc_g.hacks & NDHACK_THREAD_FORCE_ON;

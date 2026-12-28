@@ -7449,7 +7449,10 @@ static noinline void pass1a_disassemble(struct compile_state *st, u_int pagelimi
     dops[i].is_delay_load = (dops[i].is_load || (st->source[i] & 0xf3d00000) == 0x40000000); // MFC/CFC
     dops[i].is_store = type == STORE || type == STORELR || op == 0x3a; // SWC2
     dops[i].is_exception = type == SYSCALL || type == HLECALL || type == INTCALL;
-    dops[i].may_except = dops[i].is_exception || (type == ALU && (op2 == 0x20 || op2 == 0x22)) || op == 8;
+    dops[i].may_except = dops[i].is_exception;
+    if (((type == ALU && (op2 == 0x20 || op2 == 0x22)) || op == 8) // ADD/SUB/ADDI
+        && !Config.hacks.old_emu_cpu)
+      dops[i].may_except = 1;
     ds_next = dops[i].is_jump;
 
     if (((op & 0x37) == 0x21 || op == 0x25) // LH/SH/LHU
