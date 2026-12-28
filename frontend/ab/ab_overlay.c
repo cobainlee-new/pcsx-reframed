@@ -1,7 +1,7 @@
 /*
  * The overlay's images and settings - see ab_overlay.h.
  *
- * (C) AutoBleem team, 2026
+ * (C) Cobain Lee, 2026
  *
  * This work is licensed under the terms of the GNU GPLv2 or later.
  * See the COPYING file in the top-level directory.

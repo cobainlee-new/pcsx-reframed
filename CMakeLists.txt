@@ -1,4 +1,4 @@
-# pcsx-abnxt: the AutoBleem build of PCSX-ReARMed.
+# pcsx-reframed: a fork of pcsx-abnxt, the AutoBleem build of PCSX-ReARMed.
 #
 # Upstream builds with ./configure + Makefile (+ a Makefile per plugin); those stay in the tree untouched, as a
 # cheap upstream-parity check on Linux, and this file is what AutoBleem builds with. Every choice configure
@@ -15,7 +15,7 @@
 # Autobleem/bin/emu/.
 
 cmake_minimum_required(VERSION 3.16)
-project(pcsx-abnxt LANGUAGES C CXX ASM)
+project(pcsx-reframed LANGUAGES C CXX ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)          # gnu11: the dynarecs, libchdr and libpicofe use GNU extensions freely
@@ -506,6 +506,6 @@ if (PCSXAB_PLUGINS)
     install(TARGETS ${_pcsxab_plugin_targets} LIBRARY DESTINATION plugins)
 endif()
 
-message(STATUS "pcsx-abnxt: arch=${_pcsxab_arch} (${CMAKE_SYSTEM_PROCESSOR}) platform=${PCSXAB_PLATFORM} "
+message(STATUS "pcsx-reframed: arch=${_pcsxab_arch} (${CMAKE_SYSTEM_PROCESSOR}) platform=${PCSXAB_PLATFORM} "
     "dynarec=${_pcsxab_dynarec} neon-asm=${PCSXAB_NEON} builtin gpu=${PCSXAB_BUILTIN_GPU} threads=${PCSXAB_THREADS} "
     "sound=${PCSXAB_SOUND_DRIVERS} chd=${PCSXAB_CHD} gles=${PCSXAB_GLES} plugins=${PCSXAB_PLUGINS} rev=${_pcsxab_rev}")

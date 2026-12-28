@@ -37,6 +37,7 @@
 #include "revision.h"
 #ifdef PSCLASSIC
 #include "ab/ab_config.h"
+#include "ab/ab_fork.h"
 #ifndef _WIN32
 #include "ab/ab_console.h"
 #include "ab/ab_padback.h"
@@ -503,6 +504,9 @@ int emu_core_init(void)
 		if (version && *version)
 			SysPrintf("AutoBleem %s: ", version);
 	}
+#ifdef PSCLASSIC
+	SysPrintf(AB_FORK_NAME " " AB_FORK_VERSION ": ");
+#endif
 	SysPrintf("Starting PCSX-ReARMed " REV " (%s)\n", get_build_info());
 	SysPrintf("build time: " __DATE__ " " __TIME__ "\n");
 

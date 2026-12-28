@@ -13,7 +13,7 @@
  * scanlines. Drawn by plat_autobleem.c over the scanlines and under the HUD; never in the menu, and not in
  * the picture a save keeps (that is the game's own frame).
  *
- * (C) AutoBleem team, 2026
+ * (C) Cobain Lee, 2026
  *
  * This work is licensed under the terms of the GNU GPLv2 or later.
  * See the COPYING file in the top-level directory.

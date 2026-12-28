@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  The art behind pcsx-reframed's menu, frontend/ab/skin/ab_background.jpg, drawn here so it is nobody else's.
+  (C) Cobain Lee, 2026. GNU GPLv2 or later, as the emulator. The font is Red Hat Text (skin/ui-OFL.txt).
+
+  To make it again: open this page in a browser at 1280x720, save a picture of it and turn that into a JPEG.
+  What the menu's code expects of it (ab_menu.c, docs/skin.md): the hint bar at 466..1268 x 614..684, the name
+  left of the bar. The grain is there because the menu has 16-bit colours, where a smooth gradient shows steps.
+-->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: ui; src: url(../skin/ui.ttf); }
+html, body { margin: 0; background: #0b1016; overflow: hidden; }
+svg { display: block; }
+text { font-family: ui; }
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+  <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#18222e"/><stop offset=".6" stop-color="#101822"/><stop offset="1" stop-color="#090d13"/>
+  </linearGradient>
+  <radialGradient id="teal"><stop offset="0" stop-color="#2aa7ae" stop-opacity=".5"/><stop offset="1" stop-color="#2aa7ae" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rose"><stop offset="0" stop-color="#b03078" stop-opacity=".34"/><stop offset="1" stop-color="#b03078" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a333e"/><stop offset="1" stop-color="#1d242d"/></linearGradient>
+  <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080c11" stop-opacity="0"/><stop offset=".6" stop-color="#080c11" stop-opacity=".62"/><stop offset="1" stop-color="#080c11" stop-opacity=".8"/></linearGradient>
+  <filter id="glow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .55 0 0 0 -.2"/>
+  </filter>
+</defs>
+<rect width="1280" height="720" fill="url(#base)"/>
+<ellipse cx="960" cy="150" rx="620" ry="380" fill="url(#teal)"/>
+<ellipse cx="120" cy="640" rx="560" ry="300" fill="url(#rose)"/>
+<g id="frames" fill="none"></g>
+<rect y="470" width="1280" height="250" fill="url(#foot)"/>
+<rect width="1280" height="720" filter="url(#grain)" opacity=".16"/>
+<!-- the name, in the four corners of a frame -->
+<g id="name">
+  <path d="M42 632v-14h14M428 632v-14h-14M42 668v14h14M428 668v14h-14" fill="none" stroke="#36d9e0" stroke-width="3"/>
+  <text id="word" y="664" font-size="50" fill="#9aa4b2">pcsx<tspan fill="#ff46aa">-</tspan><tspan fill="#f4f6f8">reframed</tspan></text>
+</g>
+<!-- the hint bar -->
+<path d="M467 615h785l16 16v53h-785l-16-16z" fill="none" stroke="#36d9e0" stroke-width="4" opacity=".55" filter="url(#glow)"/>
+<path d="M467 615h785l16 16v53h-785l-16-16z" fill="url(#bar)" stroke="#36d9e0" stroke-width="2"/>
+</svg>
+<script>
+// a television's 16:9 frame around the game's 4:3 one, again and again, each a little turned
+const g = document.getElementById("frames"), cx = 860, cy = 290;
+let s = "";
+for (let i = 0; i < 14; i++) {
+  const h = 70 * Math.pow(1.24, i), w = i % 2 ? h * 16 / 9 : h * 4 / 3, r = h * .07, a = (.20 - i * .009).toFixed(3);
+  s += `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${r}" transform="rotate(${-9 + i * .9} ${cx} ${cy})"
+    stroke="${i % 2 ? "#4fb7c0" : "#c2508f"}" stroke-opacity="${a}" stroke-width="${(1.5 + i * .35).toFixed(2)}" fill="#8fd8de" fill-opacity=".010"/>`;
+}
+g.innerHTML = s;
+document.fonts.ready.then(() => { const w = document.getElementById("word"); w.setAttribute("x", 235 - w.getComputedTextLength() / 2); });
+</script></body></html>

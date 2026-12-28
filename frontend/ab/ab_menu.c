@@ -4,7 +4,7 @@
  * upstream menu one level down, the AutoBleem config, Exit.
  *
  * The entries are libpicofe menu_entry rows (the handlers, enums and ranges work as in every other menu)
- * but the screen is ours: AutoBleem 2's launcher art as the background (skin/ab_background.jpg), the game
+ * but the screen is ours: our art as the background (skin/ab_background.jpg, drawn by art/background.html), the game
  * and the build named in the launcher's font (ab_ui), the rows on a panel on the left. Nothing of the
  * paused game is shown - the frame libpicofe pasted behind its menu was garbage on the console whenever
  * the GPU rendered at another size than it reported. Upstream's own menus, one level down, keep their
@@ -31,6 +31,7 @@
 #include "ab_shaders.h"
 #include "ab_pads.h"
 #include "ab_overlay.h"
+#include "ab_fork.h"
 #include "../../libpcsxcore/state_sony.h"
 
 /* our ids, past the menu.c enum's */
@@ -752,8 +753,8 @@ void ab_menu_change_disc(void)
 
 /* ---- the menu screen ----
  *
- * A 1280x720 design scaled by the canvas' height, the way the picker is: AutoBleem 2's launcher art
- * behind everything (its logo bottom left, its bar along the bottom), the rows on a translucent panel on
+ * A 1280x720 design scaled by the canvas' height, the way the picker is: our art
+ * behind everything (our name bottom left, its bar along the bottom), the rows on a translucent panel on
  * the left, the game's name and id top right with its picture and the selected row's help (or the last
  * message) under them, the pad hints and the build on the bar. Without the art (no skin/) the same over plain navy. */
 
@@ -897,7 +898,7 @@ static void ab_menu_draw(const menu_entry *menu, int sel)
 			 Config.PsxType ? "PAL" : "NTSC", Config.HLE ? "HLE BIOS" : "BIOS", ltime_s);
 		ab_text_shadow(&c, x, y, AB_UI_LEFT, buf, (int)(22 * s), ab_col_dim);
 	} else {
-		ab_text_shadow(&c, x, y, AB_UI_LEFT, "pcsx-abnxt", (int)(36 * s), ab_col_text);
+		ab_text_shadow(&c, x, y, AB_UI_LEFT, AB_FORK_NAME, (int)(36 * s), ab_col_text);
 	}
 
 	/* the rows, on the panel: sections (the label rows) as headings, between the top and the art's bar (a
@@ -1186,14 +1187,14 @@ static void ab_menu_draw(const menu_entry *menu, int sel)
 	ab_footer(&c, ab_ui_tr("Select"), ab_ui_tr(ab_crumb_n > 0 || !ready_to_go ? "Back" : "Resume"));
 	px = (int)(17 * s);
 	x = (int)(AB_BUILD_X * s);
-	/* the package's version (AB_VERSION, exported by the launcher) - what every program on the stick shows;
-	   the emulator's own git describe only when it was started without the launcher */
+	/* our name and version, then AutoBleem's (AB_VERSION, exported by the launcher); the emulator's own git
+	   describe only when it was started without the launcher */
 	{
 		const char *version = getenv("AB_VERSION");
 		if (version && *version)
-			snprintf(buf, sizeof(buf), "AutoBleem %s", version);
+			snprintf(buf, sizeof(buf), AB_FORK_NAME " " AB_FORK_VERSION "  \xc2\xb7  AutoBleem %s", version);
 		else
-			snprintf(buf, sizeof(buf), "pcsx-abnxt %s", REV[0] != 0 ? REV : "(no version)");
+			snprintf(buf, sizeof(buf), AB_FORK_NAME " " AB_FORK_VERSION "  \xc2\xb7  %s", REV[0] != 0 ? REV : "(no git version)");
 	}
 	ab_text_shadow(&c, x, (int)(AB_BUILD_Y * s), AB_UI_RIGHT, buf, px, ab_col_dim);
 	snprintf(buf, sizeof(buf), "PCSX-ReARMed  \xc2\xb7  %s  \xc2\xb7  %s  \xc2\xb7  built %s", ab_cpu_name(), ab_gpu_name(), __DATE__);
@@ -1398,12 +1399,12 @@ static void ab_overlay_screen(void)
 	ab_wait_released();
 }
 
-/* The PCSX menu's About (upstream's Credits): our name, the version, the year, then upstream's credits,
+/* The PCSX menu's About (upstream's Credits): our name and version, whose fork it is, then upstream's credits,
  * on a panel in the middle of the menu's art */
 static void ab_about_screen(const char *upstream_credits)
 {
 	struct ab_canvas c;
-	const char *version = getenv("AB_VERSION"), *p;
+	const char *p;
 	char buf[128];
 	float s;
 	int pw, ph, px0, py0, cx, y, inp;
@@ -1414,28 +1415,27 @@ static void ab_about_screen(const char *upstream_credits)
 		c = ab_screen_begin();
 		s = c.h / 720.0f;
 		pw = (int)(760 * s);
-		ph = (int)(560 * s);
+		ph = (int)(576 * s);
 		px0 = (c.w - pw) / 2;
-		py0 = (int)(40 * s);
+		py0 = (int)(24 * s);
 		cx = c.w / 2;
 		ab_panel(&c, px0, py0, pw, ph, s);
 
-		y = py0 + (int)(34 * s);
-		ab_text(&c, cx, y, AB_UI_CENTER, "PCSX-AutoBleem Next", (int)(46 * s), ab_col_text);
-		y += (int)(64 * s);
-		if (version && *version)
-			snprintf(buf, sizeof(buf), "%s %s", ab_ui_tr("Version"), version);
-		else
-			snprintf(buf, sizeof(buf), "%s %s", ab_ui_tr("Version"), REV[0] != 0 ? REV : "-");
+		y = py0 + (int)(26 * s);
+		ab_text(&c, cx, y, AB_UI_CENTER, AB_FORK_NAME, (int)(46 * s), ab_col_text);
+		y += (int)(62 * s);
+		snprintf(buf, sizeof(buf), "%s %s", ab_ui_tr("Version"), AB_FORK_VERSION);
 		ab_text(&c, cx, y, AB_UI_CENTER, buf, (int)(24 * s), ab_col_accent);
 		y += (int)(34 * s);
-		ab_text(&c, cx, y, AB_UI_CENTER, "\xc2\xa9 2026 AutoBleem team", (int)(22 * s), ab_col_name);
+		ab_text(&c, cx, y, AB_UI_CENTER, "A fork of pcsx-abnxt, \xc2\xa9 2026 AutoBleem team", (int)(20 * s), ab_col_name);
+		y += (int)(26 * s);
+		ab_text(&c, cx, y, AB_UI_CENTER, "Changes \xc2\xa9 2026 Cobain Lee", (int)(20 * s), ab_col_name);
 		y += (int)(30 * s);
 		snprintf(buf, sizeof(buf), "%s  \xc2\xb7  %s  \xc2\xb7  %s", ab_cpu_name(), ab_gpu_name(), __DATE__);
 		ab_text(&c, cx, y, AB_UI_CENTER, buf, (int)(18 * s), ab_col_dim);
-		y += (int)(40 * s);
+		y += (int)(34 * s);
 		ab_ui_fill(&c, px0 + (int)(80 * s), y, pw - (int)(160 * s), s >= 2 ? (int)s : 1, 0, ab_col_accent, 255);
-		y += (int)(22 * s);
+		y += (int)(18 * s);
 		ab_text(&c, cx, y, AB_UI_CENTER, ab_ui_tr("Based on"), (int)(20 * s), ab_col_accent);
 		y += (int)(30 * s);
 

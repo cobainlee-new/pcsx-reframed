@@ -4,7 +4,7 @@
  * is always on (its strength still applies). The menu rows are ab_menu.c's; the hooks are in menu.c
  * (config keys, defaults, the type list), plugin_lib.c (update_input) and plat_autobleem.c (the rumble).
  *
- * (C) AutoBleem team, 2026
+ * (C) Cobain Lee, 2026
  *
  * This work is licensed under the terms of the GNU GPLv2 or later.
  * See the COPYING file in the top-level directory.
