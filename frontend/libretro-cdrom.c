@@ -9,6 +9,8 @@
 
 //#include "vfs/vfs_implementation.h"
 #include "vfs/vfs_implementation_cdrom.h"
+#include "features/features_cpu.h"
+#include "retro_timers.h"
 
 static int cdrom_send_command_dummy(const libretro_vfs_implementation_file *stream,
       CDROM_CMD_Direction dir, void *buf, size_t len, unsigned char *cmd, size_t cmd_len,
@@ -17,25 +19,57 @@ static int cdrom_send_command_dummy(const libretro_vfs_implementation_file *stre
    return 1;
 }
 
-static int cdrom_send_command_once(const libretro_vfs_implementation_file *stream,
-      CDROM_CMD_Direction dir, void *buf, size_t len, unsigned char *cmd, size_t cmd_len)
+#if defined(__linux__) && !defined(ANDROID)
+/* cdrom_send_command_linux() with a longer timeout (pcsx-reframed, 2026-12-28): that one cuts a command off after 5
+ * seconds, which a drive waking up or busy on a scratch needs, and a command cut off resets the drive */
+static int drive_command_linux(const libretro_vfs_implementation_file *stream, CDROM_CMD_Direction dir, void *buf,
+      size_t len, unsigned char *cmd, size_t cmd_len, unsigned char *sense, size_t sense_len)
 {
-   unsigned char sense[CDROM_MAX_SENSE_BYTES] = {0};
+   sg_io_hdr_t sgio = {0};
+
+   sgio.interface_id    = 'S';
+   sgio.dxfer_direction = dir == DIRECTION_IN ? SG_DXFER_FROM_DEV : dir == DIRECTION_OUT ? SG_DXFER_TO_DEV : SG_DXFER_NONE;
+   sgio.cmd_len   = cmd_len;
+   sgio.cmdp      = cmd;
+   sgio.dxferp    = buf;
+   sgio.dxfer_len = len;
+   sgio.sbp       = sense;
+   sgio.mx_sb_len = sense_len;
+   sgio.timeout   = 15000;
+   (void)cdrom_send_command_linux;
+   if (ioctl(fileno(stream->fp), SG_IO, &sgio) == -1 || (sgio.info & SG_INFO_CHECK))
+      return 1;
+   return 0;
+}
+#endif
+
+// sense: CDROM_MAX_SENSE_BYTES bytes, what the drive says about a command that failed
+static int cdrom_send_command_sense(const libretro_vfs_implementation_file *stream,
+      CDROM_CMD_Direction dir, void *buf, size_t len, unsigned char *cmd, size_t cmd_len,
+      unsigned char *sense)
+{
    int ret =
 #if defined(__linux__) && !defined(ANDROID)
-      cdrom_send_command_linux
+      drive_command_linux
 #elif defined(_WIN32) && !defined(_XBOX)
       cdrom_send_command_win32
 #else
       cdrom_send_command_dummy
 #endif
-         (stream, dir, buf, len, cmd, cmd_len, sense, sizeof(sense));
+         (stream, dir, buf, len, cmd, cmd_len, sense, CDROM_MAX_SENSE_BYTES);
 #ifdef CDROM_DEBUG
    if (ret && sense[2])
-      cdrom_print_sense_data(sense, sizeof(sense));
+      cdrom_print_sense_data(sense, CDROM_MAX_SENSE_BYTES);
 #endif
    (void)cdrom_send_command_dummy;
    return ret;
+}
+
+static int cdrom_send_command_once(const libretro_vfs_implementation_file *stream,
+      CDROM_CMD_Direction dir, void *buf, size_t len, unsigned char *cmd, size_t cmd_len)
+{
+   unsigned char sense[CDROM_MAX_SENSE_BYTES] = {0};
+   return cdrom_send_command_sense(stream, dir, buf, len, cmd, cmd_len, sense);
 }
 
 // "extensions" to libretro-common
@@ -61,14 +95,38 @@ int cdrom_set_read_speed_x(libretro_vfs_implementation_file *stream, unsigned sp
    return ret;
 }
 
+/* A sector that does not read at once is asked for again (pcsx-reframed, 2026-12-28): a scratched disc often gives it at
+ * the second try, and a drive that let its motor stop answers "not ready" until it turns again - one failed sector while
+ * a game was loaded ended in "failed to load CD image". Not for ever, the game may be waiting in the main thread: a bad
+ * sector 3 times, and not again once the tries took a second (the drive has tried hard itself then); a drive that is
+ * getting ready for 10 seconds; no disc, or a sector that cannot be there: once. */
 int rcdrom_readSector(void *stream, unsigned int lba, void *b)
 {
-   unsigned char cmd[] = {0xBE, 0, 0, 0, 0, 0, 0, 0, 1, 0xF8, 0, 0};
+   unsigned char cmd[] = {0xBE, 0, 0, 0, 0, 0, 0, 0, 1, 0xF8, 0, 0}, sense[CDROM_MAX_SENSE_BYTES];
+   retro_time_t start = cpu_features_get_time_usec();
+   int tries, ret;
    cmd[2] = lba >> 24;
    cmd[3] = lba >> 16;
    cmd[4] = lba >> 8;
    cmd[5] = lba;
-   return cdrom_send_command_once(stream, DIRECTION_IN, b, 2352, cmd, sizeof(cmd));
+   for (tries = 1; ; tries++) {
+      retro_time_t spent;
+      memset(sense, 0, sizeof(sense));
+      ret = cdrom_send_command_sense(stream, DIRECTION_IN, b, 2352, cmd, sizeof(cmd), sense);
+      if (!ret)
+         break;
+      spent = cpu_features_get_time_usec() - start;
+      if ((sense[2] & 0x0f) == 0x02 && sense[12] == 0x04 && spent < 10 * 1000000) {
+         retro_sleep(100); // getting ready
+         continue;
+      }
+      if ((sense[2] & 0x0f) == 0x02 || (sense[2] & 0x0f) == 0x05 || tries >= 3 || spent > 1000000)
+         break;
+   }
+   if (tries > 1 || ret)
+      SysPrintf("CD read: lba %u %s, tries: %d, sense %x/%02x/%02x\n", lba, ret ? "failed" : "came", tries,
+            sense[2] & 0x0f, sense[12], sense[13]);
+   return ret;
 }
 
 /* The subchannel (LibCrypt reads Q): READ CD with raw P-W, 96 bytes, Q in bit 6 of each byte.
