@@ -37,6 +37,10 @@
 #include "revision.h"
 #ifdef PSCLASSIC
 #include "ab/ab_config.h"
+#ifndef _WIN32
+#include "ab/ab_console.h"
+#include "ab/ab_padback.h"
+#endif
 #include "ab/ab_session.h"
 #include "ab/ab_buttons.h"
 #endif
@@ -668,6 +672,12 @@ int main(int argc, char *argv[])
 #ifdef PSCLASSIC
 	// AutoBleem's options first: -dotdir/-biosdir must be known when preinit lays the default paths out
 	argc = ab_args_take(argc, argv);
+#ifndef _WIN32
+	/* a pad that went off and on during the game is dead in the launcher's menu after it (ab_padback.h); here,
+	 * before SDL and the threads: it forks */
+	if (ab_console_present() || getenv("AB_SYS") != NULL)
+		pads_back_later();
+#endif
 #endif
 	emu_core_preinit();
 

@@ -42,6 +42,8 @@ psx_gpu_offsets_update
 !/tools/make_packages.sh
 !/tools/vendor_hqx.py
 !/tools/gen_sony_hacks.py
+!/tools/make_overlays.py
+!/tools/test
 
 /dist/
 /build_win_rel/

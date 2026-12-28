@@ -149,12 +149,25 @@ static void close_pads(void)
 	for (i = 0; i < pad_count; i++) {
 		if (pads[i] == NULL)
 			continue;
-		if (pads[i]->pad != NULL && SDL_GameControllerGetAttached(pads[i]->pad))
+		if (pads[i]->pad != NULL)
 			SDL_GameControllerClose(pads[i]->pad);
+		pads[i]->pad = NULL;
 		// the state itself is freed by in_sdl2gc_free() when input.c drops the device
 		pads[i] = NULL;
 	}
 	pad_count = 0;
+}
+
+/* one of the pads we have open is gone. Looked at apart from the number of joysticks: a pad that went off and
+ * came back between two checks leaves the number as it was, and ours dead */
+static int pad_lost(void)
+{
+	int i;
+
+	for (i = 0; i < pad_count; i++)
+		if (pads[i] != NULL && !SDL_GameControllerGetAttached(pads[i]->pad))
+			return 1;
+	return 0;
 }
 
 /* a pad came or went: input.c re-probes every driver, which frees and re-registers ours. Returns 1 when it
@@ -171,8 +184,11 @@ static int check_and_reprobe(void)
 		return 0;
 	last_reprobe_check = now;
 
+	/* SDL notices a pad coming or going only in here: with the joystick events ignored (in_sdl2gc_init) its
+	 * event pump does not do it, and without a pad nothing else of ours calls it */
+	SDL_GameControllerUpdate();
 	n = SDL_NumJoysticks();
-	if (n == joysticks_seen)
+	if (n == joysticks_seen && !pad_lost())
 		return 0;
 	printf(IN_SDL2GC_PREFIX " controllers changed (%d -> %d), re-probing\n", joysticks_seen, n);
 	SDL_PumpEvents();
@@ -247,6 +263,23 @@ static void in_sdl2gc_probe(const in_drv_t *drv)
 		pads[pad_count++] = state;
 	}
 
+	/* No pad: "pad 1" is registered all the same, without one. The check for pads coming and going runs from
+	 * update()/update_keycode() on a device of ours, so with none left it never ran again - the only pad
+	 * switched off (or its battery empty) mid-game stayed dead when it came back, in the game and the menu. */
+	if (pad_count == 0) {
+		state = calloc(1, sizeof(*state));
+		if (state != NULL) {
+			state->drv = drv;
+			state->instance = -1;
+			state->player = 1;
+			in_register(IN_SDL2GC_PREFIX "pad 1", -1, state, SDL2GC_NBUTTONS, key_names, 0);
+			state->dev_id = in_name_to_id(IN_SDL2GC_PREFIX "pad 1");
+		}
+	}
+	/* the pad that opened the menu is not there any more: any pad drives it, or nobody could */
+	if (menu_opened_player > pad_count)
+		menu_opened_player = 0;
+
 	if (pads_changed_cb != NULL)
 		pads_changed_cb(pad_count);
 }
@@ -261,7 +294,8 @@ static void in_sdl2gc_free(void *drv_data)
 	for (i = 0; i < SDL2GC_MAX_PADS; i++)
 		if (pads[i] == state)
 			pads[i] = NULL;
-	if (state->pad != NULL && SDL_GameControllerGetAttached(state->pad))
+	/* one that is gone is closed as well: SDL keeps an open pad until then */
+	if (state->pad != NULL)
 		SDL_GameControllerClose(state->pad);
 	free(state);
 }
