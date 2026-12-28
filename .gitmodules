@@ -1,7 +1,3 @@
-[submodule "libpicofe"]
-	path = frontend/libpicofe
-	url = https://github.com/autobleem/libpicofe.git
-	branch = develop
 [submodule "warm"]
 	path = frontend/warm
 	url = https://github.com/notaz/warm.git
