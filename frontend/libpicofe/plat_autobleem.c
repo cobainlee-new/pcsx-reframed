@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-28: a real disc in a drive, brought in from pcsx-abnxt (CHANGES.md) */
 /*
  * AutoBleem's video for libpicofe - see plat_autobleem.h.
  *

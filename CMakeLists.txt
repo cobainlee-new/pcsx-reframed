@@ -1,4 +1,4 @@
-# Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26, 28: ab_pads.c, ab_overlay.c, the name (CHANGES.md)
+# Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26, 28: ab_pads.c, ab_overlay.c, the name, a real disc (CHANGES.md)
 # pcsx-reframed: a fork of pcsx-abnxt, the AutoBleem build of PCSX-ReARMed.
 #
 # Upstream builds with ./configure + Makefile (+ a Makefile per plugin); those stay in the tree untouched, as a

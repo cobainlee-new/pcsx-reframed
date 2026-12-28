@@ -35,6 +35,10 @@ value (the same as the shipped file) and says so in the log (`autobleem: skin/sk
 | `text_scale` | 50..200 | `110` | percent: the menu's text sizes for this font. The layout's sizes are a text box of Selawik's proportions (ascent - descent = 1.20 em); Red Hat Text's box is 1.32 em, so 110 draws its glyphs as large as Selawik's were. Not the HUD's. |
 | `hud_scale` | 50..200 | `110` | percent: the in-game HUD's text lines (messages, FPS, CPU) for this font, the same reason. Applied only when a line's text changes and it is rendered again; capped so the line's strip fits its 64 px slot. |
 
+While a real disc is opened (a USB CD/DVD drive), the screen is `skin/disc_loading.jpg` (1280x720), or `skin/disc_loading_43.jpg` (640x480) on a
+4:3 output, with "Loading the disc - please wait" drawn under the disc. There is no key for them: replace the files. Both are made from
+`frontend/ab/art/background.html` (`?disc`, `?disc43`).
+
 A colour is `RRGGBB` or `#RRGGBB` (hex, drawn as RGB565). A file name is a name in `skin/`, not a path (no
 `/`, `\` or leading `.`); when the named file is missing the default name is tried.
 

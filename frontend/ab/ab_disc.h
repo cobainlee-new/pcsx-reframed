@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-28: a real disc in a drive, brought in from pcsx-abnxt (CHANGES.md) */
 /*
  * The disc set of the running game and the Open button: which images belong to the game (the discs of a
  * multi-disc PBP, an .m3u next to the image, or the game folder's own images of the same kind) and the

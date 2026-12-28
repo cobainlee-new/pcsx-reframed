@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-28: a real disc in a drive, brought in from pcsx-abnxt (CHANGES.md) */
 /*
  * What a run leaves behind for AutoBleem's launcher (ResumePointService reads them from the game's
  * !SaveStates folder, which is .pcsx/ here - or from $AB_EXIT_DIR, in the same layout, when the launcher

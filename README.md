@@ -8,6 +8,8 @@ A PS1 emulator for [AutoBleem 2](https://github.com/autobleem2) on the PlayStati
 - **Overlays**: a PNG over the game, like a frame at its sides. Chosen for each game from a list with a preview, with its
   intensity. [G-Drive Downloader](https://github.com/cobainlee-new/g-drive-downloader) can bring them from your Google Drive
 - **Controllers tab**: the left stick as D-Pad, vibration with its strength, and a Custom controller that has both
+- **Real discs**: a PS1 disc in a USB CD/DVD drive plays, with a new try for a sector that could not be read. Not in a release
+  yet. It needs an AutoBleem 2 that has the disc screen, and the kernel module `sg`
 - **Resident Evil 3** no longer stays black when an item is picked up
 - **Yu-Gi-Oh! The Last Memories** and **Forbidden Memories Remaster** (ROM hacks) get past the black screen before a duel
 - **A second controller** that connects during a game no longer crashes the emulator, and one that is switched off and on

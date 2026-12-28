@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-28: a real disc in a drive, brought in from pcsx-abnxt (CHANGES.md) */
 /*  Pcsx - Pc Psx Emulator
  *  Copyright (C) 1999-2002  Pcsx Team
  *

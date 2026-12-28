@@ -3,6 +3,15 @@
 pcsx-reframed starts from [pcsx-abnxt](https://github.com/autobleem2/pcsx-abnxt) at `v2.0.0-alpha1.1`. These are all the
 changes since then, by Cobain Lee. Each changed file says so in its first lines.
 
+## 1.1 (not released yet)
+
+| Date | Change | Files |
+|---|---|---|
+| 2026-12-28 | A real PS1 disc in a USB CD/DVD drive plays (`-cdfile cdrom://drive<N>.cue`): the tray is the lid, LibCrypt discs, a screen while the drive is read. The AutoBleem team's work of 2026-10-12, taken from pcsx-abnxt after alpha 1.1 | `CMakeLists.txt`, `frontend/ab/ab_disc.*`, `ab_menu.c`, `ab_ui.*`, `ab_buttons.c`, `ab_session.h`, `lang/`, `frontend/main.*`, `frontend/libretro-cdrom.c`, `libpicofe/plat_autobleem.c`, `libpcsxcore/cdrom-async.*`, `database.*`, `misc.c` |
+| 2026-12-28 | A sector the drive could not read is asked for again, a drive that is still starting is waited for, and a command may take 15 seconds. What failed is in the log | `frontend/libretro-cdrom.c` |
+| 2026-12-28 | The screen while a disc is opened has an art of its own | `frontend/ab/art/`, `skin/disc_loading*.jpg` (new), `ab_menu.c`, `docs/skin.md` |
+| 2026-12-28 | Byte writes to the memory cards and the CD-ROM keep the low byte only: with OpenBIOS no memory card was found. Also from pcsx-abnxt | `libpcsxcore/new_dynarec/pcsxmem.c` |
+
 ## 1.0
 
 | Date | Change | Files |

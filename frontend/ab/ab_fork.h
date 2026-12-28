@@ -13,6 +13,6 @@
 #define PCSXAB_AB_FORK_H
 
 #define AB_FORK_NAME    "pcsx-reframed"
-#define AB_FORK_VERSION "1.0"
+#define AB_FORK_VERSION "1.1"
 
 #endif

@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-28: a sector of a real disc that fails is read again, commands may take 15 seconds (CHANGES.md) */
 #include "libretro-cdrom.h"
 #include "../deps/libretro-common/cdrom/cdrom.c"
 #if defined(__linux__) && !defined(ANDROID)

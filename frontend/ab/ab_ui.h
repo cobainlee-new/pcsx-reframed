@@ -1,4 +1,4 @@
-/* Changed for pcsx-reframed by Cobain Lee, 2026-12-26: reading a picture with its transparency (CHANGES.md) */
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-26, 28: reading a picture with its transparency, the screen while a disc is opened (CHANGES.md) */
 /*
  * The emulator's own screens in the launcher's language: the disc picker and its two messages.
  *

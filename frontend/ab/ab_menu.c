@@ -1,4 +1,4 @@
-/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26, 27, 28: the Controllers tab's rows, the overlay's rows and window, the name, About (CHANGES.md) */
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-20, 26, 27, 28: the Controllers tab's rows, the overlay's rows and window, the name, About, a real disc (CHANGES.md) */
 /*
  * AutoBleem's in-game menu: what the PlayStation Classic player sees on the Home button (pcsx-ab's
  * e_menu_main3, "Enhanced Edition by AutoBleem Team"). Quick save/load, the disc, the filter, the whole

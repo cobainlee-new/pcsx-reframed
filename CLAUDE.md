@@ -366,6 +366,17 @@ The second entry is the same team's "Forbidden Memories Remaster" (and most vers
 80024484 with the `slt` that reads v0 right behind it, a loop before the duel that never ends with the old value. A pressed
 game cannot have such code - it would hang on the console. Of 17 different images (2026-12-27) 15 match the first, 16 the second.
 
+## A real disc in a drive (2026-12-28)
+
+The launcher starts the emulator with `-cdfile cdrom://drive<N>.cue`; N is the index in `/dev/sg<N>`, one digit (libretro-common takes
+`path[5]`). Only `/dev/sg*` is used, never `/dev/sr*`: the module `sg.ko` is enough on the console. `frontend/libretro-cdrom.c`
+includes libretro-common's `cdrom.c`; that folder is a submodule, so what is changed is written here, not there: `drive_command_linux()`
+(15 s), `cdrom_send_command_sense()`, and `rcdrom_readSector()`, which asks three times within one second, and for ten while the
+drive is "getting ready" (02/04). No new try with no disc or a refused request. The log has "CD read: lba N came/failed".
+The discs were tried with a simulated drive (an `LD_PRELOAD` that answers SG_IO), on the PC build and on the console's under qemu: play,
+swap, scratches, dead sectors, no disc, slow start, LibCrypt in raw and shifted Q, 2x streaming, CD audio. The rear port
+of the console hangs with a drive on kernels before psc-kernel `5346766bd`: that is the kernel's, not this program's.
+
 ## What the launcher hands over (2026-09-24, AutoBleem's quiet-stick plan)
 
 AutoBleem writes to the stick only when the user's state changes, and the emulator is asked to help

@@ -1,3 +1,4 @@
+/* Changed for pcsx-reframed by Cobain Lee, 2026-12-28: byte writes to SIO and the CD-ROM, brought in from pcsx-abnxt (CHANGES.md) */
 /*
  * (C) Gražvydas "notaz" Ignotas, 2010-2011
  *
